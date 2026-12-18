@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#090c12" />
+  <meta name="theme-color" content="#0a0a0c" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="manifest.webmanifest" />
@@ -20,7 +20,7 @@
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@700;900&display=swap" rel="stylesheet" />
 
   <script>
     tailwind.config = {
@@ -35,14 +35,14 @@
 
   <style>
     :root {
-      --bg-app: #070a10;
-      --bg-panel: rgba(16, 22, 34, 0.72);
-      --bg-panel-solid: rgba(15, 20, 30, 0.94);
+      --bg-app: #0a0a0c;
+      --bg-panel: rgba(31, 32, 35, 0.82);
+      --bg-panel-solid: rgba(31, 32, 35, 0.97);
       --border-panel: rgba(255, 255, 255, 0.10);
       --text-primary: #f8fafc;
-      --text-secondary: #94a3b8;
-      --accent: #38bdf8;
-      --accent-glow: rgba(56, 189, 248, 0.35);
+      --text-secondary: #a1a1a8;
+      --accent: #3d75e6;
+      --accent-glow: rgba(61, 117, 230, 0.4);
       --blur-amount: 18px;
       --brightness: 1;
     }
@@ -76,10 +76,7 @@
       height: 100vh;
       display: flex;
       flex-direction: column;
-      background:
-        radial-gradient(circle at 12% 15%, rgba(56, 189, 248, 0.12), transparent 36%),
-        radial-gradient(circle at 88% 20%, rgba(99, 102, 241, 0.12), transparent 38%),
-        var(--bg-app);
+      background: var(--bg-app);
       transition: background-color 0.25s ease, color 0.25s ease;
     }
 
@@ -178,216 +175,68 @@
         grid-template-rows: 34% 38% 28%;
       }
     }
+    .car-grid{display:flex!important;gap:12px;padding:12px!important}
+    .text-sky-400,.text-sky-300{color:#7aa8ff!important}
+    .bg-sky-500{background:var(--accent)!important}.border-sky-400{border-color:var(--accent)!important}
+    .tile{width:48px;height:48px;border:0;border-radius:12px;color:#fff;display:flex;align-items:center;justify-content:center}
+    .ic{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .cbtn{width:48px;height:48px;border:0;border-radius:50%;background:transparent;color:#fff;display:flex;align-items:center;justify-content:center}
+    @media (max-height:430px){#bt-prog{display:none}#album-disc{width:44px!important;height:44px!important}}
   </style>
 </head>
 <body>
   <div id="app-brightness-layer">
     <!-- TOP STATUS STRIP (Ultra compact for 1024x600) -->
-    <header class="flex items-center justify-between px-4 pt-2 pb-1 text-xs font-medium shrink-0">
-      <div class="flex items-center gap-3">
-        <span id="status-clock" class="text-sm font-bold tracking-wide">19:06</span>
-        <span id="status-date" class="opacity-70 hidden sm:inline">17 Dek, Cümə axşamı</span>
-        <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/15 text-sky-400 border border-sky-400/20">
-          Personal Car OS
-        </span>
-      </div>
-
-      <div class="flex items-center gap-3 opacity-85">
-        <span id="mode-indicator" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-400/20">
-          Simulyasiya · Bakı–Xırdalan
-        </span>
-        <span class="flex items-center gap-1" title="Temperatur">
-          <span>🌡</span><span id="temp-value">--</span>
-        </span>
-        
-        <span class="flex items-center gap-1" id="net-icon" title="İnternet">
-          <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01M4.929 13.222a10 10 0 0114.142 0M1.757 10.05a14.5 14.5 0 0120.486 0" />
-          </svg>
-        </span>
-      </div>
-    </header>
-
+    
     <!-- MAIN 3-ZONE DASHBOARD (27% | 46% | 27%) -->
     <main class="car-grid">
-
-      <!-- =========================================
-           ZONE 1 (27%): DRIVING + 3D ROAD CANVAS
-           ========================================= -->
-      <section class="glass-panel rounded-3xl p-3 flex flex-col justify-between relative overflow-hidden min-h-0">
-        <!-- Top Row: Speed Card + Speed Limit Sign -->
-        <div class="flex items-start justify-between gap-2 z-10">
-          <div class="flex flex-col">
-            <span class="text-[10px] uppercase tracking-[0.2em] opacity-60 font-semibold">Sürət</span>
-            <div class="flex items-baseline gap-1.5 leading-none mt-0.5">
-              <span id="speed-value" class="text-5xl xl:text-6xl font-extrabold tracking-tight tabular-nums">65</span>
-              <span class="text-xs font-semibold opacity-65">km/saat</span>
-            </div>
-          </div>
-
-          <!-- Speed Limit Circular Sign -->
-          <div class="w-12 h-12 rounded-full bg-white text-slate-900 border-[4px] border-red-600 flex items-center justify-center shadow-lg shrink-0">
-            <span id="speed-limit" class="text-lg font-extrabold tracking-tight">80</span>
-          </div>
-        </div>
-
-        <!-- Secondary telemetry row -->
-        <div class="flex items-center justify-between text-[11px] font-medium mt-2 z-10">
-          <div class="flex items-center gap-1.5 px-2 py-1 rounded-xl bg-white/5 border border-white/10">
-            <span class="text-sky-400">🧭</span>
-            <span id="heading-value" class="tabular-nums">0° Şm</span>
-          </div>
-          <div class="flex items-center gap-1.5 px-2 py-1 rounded-xl bg-white/5 border border-white/10">
-            <span class="opacity-65">Məsafə:</span>
-            <span id="trip-distance" class="font-semibold tabular-nums">0.0 km</span>
-          </div>
-        </div>
-
-        <!-- 3D Perspective Road Canvas (OSM geometry simulation, NO fake traffic cars) -->
-        <div class="relative flex-1 min-h-0 mt-2 rounded-2xl overflow-hidden border border-white/10 bg-slate-950/60">
-          <canvas id="road-canvas" class="w-full h-full block"></canvas>
-          <div class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[9px] font-semibold bg-black/50 text-sky-300 border border-white/10">
-            Yol animasiyası
-          </div>
-          <div id="gear-badge" class="absolute bottom-2 right-2 px-2 py-0.5 rounded-lg text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-400/30">
-            D
-          </div>
-        </div>
-      </section>
-
-      <!-- =========================================
-           ZONE 2 (46%): 3D NAVIGATION MAP (MapLibre)
-           ========================================= -->
-      <section class="glass-panel rounded-3xl relative overflow-hidden min-h-0 flex flex-col">
-        <!-- Map container with graceful fallback grid -->
-        <div id="map" class="w-full h-full map-fallback-grid"></div>
-
-        <!-- Top Turn / Street Banner (Liquid Glass Overlay) -->
-        <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none z-10">
-          <div class="glass-panel rounded-2xl px-3 py-2 flex items-center gap-2.5 pointer-events-auto">
-            <div class="w-8 h-8 rounded-xl bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-sky-400 font-bold text-lg">
-              ↱
-            </div>
-            <div>
-              <div id="street-name" class="text-xs font-bold leading-tight">Bakı–Sumqayıt şosesi</div>
-              <div id="next-turn-dist" class="text-[10px] opacity-70">Xırdalan dairəsi · 450 m</div>
-            </div>
-          </div>
-
-          <!-- Map Quick Toggle Pills -->
-          <div class="flex items-center gap-1.5 pointer-events-auto">
-            <button id="btn-gps-mode" onclick="toggleGpsMode()" class="glass-panel px-2.5 py-1.5 rounded-xl text-[11px] font-semibold hover:bg-sky-500/20 transition">
-              SIM
-            </button>
-            <button id="btn-pitch" onclick="togglePitch()" class="glass-panel px-2.5 py-1.5 rounded-xl text-[11px] font-semibold hover:bg-sky-500/20 transition">
-              3D
-            </button>
-            <button onclick="recenterMap()" class="glass-panel p-1.5 rounded-xl hover:bg-sky-500/20 transition" title="Mərkəzə gətir">
-              <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v3m0 14v3m10-10h-3M5 12H2m15 0a5 5 0 11-10 0 5 5 0 0110 0z"/>
-              </svg>
-            </button>
-          </div>
-        </div>
-
-        <!-- Fixed Car Marker in lower-center of the map -->
-        <div id="car-marker" class="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none z-10 flex flex-col items-center" style="top:74%">
-          <div class="w-10 h-10 rounded-full bg-sky-500/25 border border-sky-400/50 flex items-center justify-center shadow-[0_0_24px_rgba(56,189,248,0.55)]">
-            <svg class="w-5 h-5 text-white drop-shadow" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"/>
-            </svg>
-          </div>
-        </div>
-
-        <!-- Subtle offline / tile fallback badge -->
-        <div id="map-status-toast" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full text-[10px] font-medium bg-amber-500/20 text-amber-300 border border-amber-400/30 z-10">
-          Xəritə yüklənmir (internet yoxdur?)
-        </div>
-      </section>
-
-      <!-- =========================================
-           ZONE 3 (27%): BLUETOOTH MUSIC PLAYER
-           ========================================= -->
-      <section class="glass-panel rounded-3xl p-3 flex flex-col justify-between min-h-0">
-        <!-- Header -->
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-1.5 min-w-0">
-            <span class="w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_8px_#38bdf8]"></span>
-            <span class="text-[11px] font-semibold opacity-85 truncate">Musiqi · demo</span>
-          </div>
-          <button onclick="showToast('APK versiyasında monitorun Bluetooth Music tətbiqi açılacaq.')" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-500/15 text-sky-400 border border-sky-400/25 hover:bg-sky-500/25 transition shrink-0">
-            BT Tətbiqi
-          </button>
-        </div>
-
-        <!-- Album Art Spinning Disc + Track Info -->
-        <div class="flex flex-col items-center justify-center text-center my-auto py-1">
-          <div class="relative w-24 h-24 xl:w-28 xl:h-28 mb-2">
-            <div id="album-disc" class="w-full h-full rounded-full disc-spin flex items-center justify-center shadow-2xl border-4 border-white/10"
-              style="background: conic-gradient(from 0deg, #0ea5e9, #6366f1, #ec4899, #0f172a, #0ea5e9);">
-              <div class="w-8 h-8 rounded-full bg-slate-950 border-2 border-white/30 flex items-center justify-center">
-                <div class="w-2 h-2 rounded-full bg-white/80"></div>
-              </div>
-            </div>
-            <!-- Mini Equalizer badge -->
-            <div id="eq-visual" class="eq-active absolute -bottom-1 -right-1 glass-panel px-2 py-1 rounded-xl flex items-end gap-1 h-6">
-              <div class="eq-bar"></div>
-              <div class="eq-bar"></div>
-              <div class="eq-bar"></div>
-              <div class="eq-bar"></div>
-            </div>
-          </div>
-
-          <h3 id="track-title" class="text-sm font-bold leading-snug truncate w-full px-1">Gecə Sürüşü</h3>
-          <p id="track-artist" class="text-xs opacity-65 truncate w-full">Bakı Synth · Bluetooth Audio</p>
-        </div>
-
-        <!-- Progress bar + Controls + Volume -->
-        <div class="flex flex-col gap-2">
-          <!-- Progress -->
-          <div>
-            <div id="progress-container" onclick="seekTrack(event)" class="w-full h-1.5 rounded-full bg-white/15 cursor-pointer overflow-hidden">
-              <div id="progress-fill" class="h-full bg-sky-400 rounded-full transition-all duration-300" style="width: 32%;"></div>
-            </div>
-            <div class="flex justify-between text-[10px] opacity-60 mt-1 tabular-nums">
-              <span id="time-elapsed">1:08</span>
-              <span id="time-total">3:34</span>
-            </div>
-          </div>
-
-          <!-- Play / Prev / Next -->
-          <div class="flex items-center justify-center gap-3">
-            <button onclick="prevTrack()" class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 transition flex items-center justify-center" title="Əvvəlki">
-              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
-            </button>
-            <button id="btn-play" onclick="togglePlay()" class="w-12 h-12 rounded-full bg-sky-500 text-white shadow-[0_0_20px_rgba(56,189,248,0.45)] hover:bg-sky-400 active:scale-95 transition flex items-center justify-center" title="Oxut / Dayandır">
-              <svg id="icon-play" class="w-6 h-6 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-              <svg id="icon-pause" class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
-            </button>
-            <button onclick="nextTrack()" class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 transition flex items-center justify-center" title="Növbəti">
-              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
-            </button>
-          </div>
-
-          <!-- Volume Slider -->
-          <div class="flex items-center gap-2 px-1">
-            <svg class="w-4 h-4 opacity-70 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07"/>
-            </svg>
-            <input id="volume-slider" type="range" min="0" max="100" value="72" class="car-slider w-full" oninput="updateVolume(this.value)" />
-            <span id="volume-label" class="text-[10px] opacity-70 w-7 text-right tabular-nums">72%</span>
-          </div>
-        </div>
-      </section>
-    </main>
+<aside class="glass-panel" style="width:64px;flex:none;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px 0">
+<div style="text-align:center"><div id="status-clock" style="font-family:Orbitron,Inter,sans-serif;font-weight:700;font-size:15px">19:06</div><div id="temp-value" style="font-size:12px;color:var(--text-secondary);margin-top:2px">--</div></div>
+<div style="display:flex;flex-direction:column;gap:8px"><button aria-label="Radio" onclick="appBtn('Radio')" class="tile" style="background:#ff9f0a"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M7 8l10-5"/><circle cx="15" cy="14" r="2.5"/><path d="M6 12h4M6 16h4"/></svg></button><button aria-label="Musiqi" onclick="appBtn('Musiqi')" class="tile" style="background:#e5384f"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg></button><button aria-label="Bluetooth" onclick="appBtn('Bluetooth')" class="tile" style="background:#3d75e6"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10-5 5V2l5 5L7 17"/></svg></button><button aria-label="Zəng" onclick="appBtn('Zəng')" class="tile" style="background:#30b455"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></svg></button></div>
+<button aria-label="Ayarlar" onclick="openSettings()" class="tile" style="background:#7c7c82"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button>
+</aside>
+<section style="width:clamp(230px,33vw,336px);flex:none;display:flex;flex-direction:column;gap:12px;min-height:0">
+<div class="glass-panel" style="flex:0 0 52%;min-height:0;box-sizing:border-box;border-radius:24px;padding:14px 18px;display:flex;flex-direction:column">
+<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:14px;font-weight:600;color:var(--text-secondary)">Sürət</span>
+<div id="speed-limit" style="width:52px;height:52px;border-radius:50%;background:#fff;border:5px solid #dc2626;box-sizing:border-box;display:flex;align-items:center;justify-content:center;color:#0f172a;font-family:Orbitron,sans-serif;font-weight:900;font-size:19px">80</div></div>
+<div style="flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
+<div id="speed-value" style="font-family:Orbitron,sans-serif;font-weight:900;font-size:clamp(64px,22vh,132px);line-height:1;letter-spacing:2px;text-shadow:0 0 28px var(--accent-glow)">65</div>
+<div style="font-size:18px;font-weight:600;color:var(--text-secondary);letter-spacing:3px;margin-top:2px">km/saat</div></div>
+<svg width="100%" height="14" viewBox="0 0 300 14" aria-hidden="true"><line x1="0" y1="7" x2="300" y2="7" stroke="#3a3b40" stroke-width="10" stroke-dasharray="8 4"/><line id="speed-bar" x1="0" y1="7" x2="140" y2="7" stroke="#3d75e6" stroke-width="10" stroke-dasharray="8 4"/></svg>
+<div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-secondary);margin-top:4px"><span>0</span><span>70</span><span>140</span></div>
+</div>
+<div class="glass-panel" style="flex:1;min-height:0;box-sizing:border-box;border-radius:24px;padding:14px 16px;background:linear-gradient(165deg,#6a2b2d,#2b1517);display:flex;flex-direction:column;justify-content:space-between">
+<div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:rgba(255,255,255,.85)"><span style="width:8px;height:8px;border-radius:50%;background:#7aa8ff"></span>Musiqi · demo</div>
+<div style="display:flex;align-items:center;gap:14px;min-width:0">
+<div id="album-disc" style="width:80px;height:80px;border-radius:10px;flex:none;background:linear-gradient(135deg,#d65a4a,#7a1f22 55%,#2a0d0e);box-shadow:0 6px 16px rgba(0,0,0,.45)"></div>
+<div style="min-width:0"><div id="track-title" style="font-size:18px;font-weight:700;color:#fff">Gecə Sürüşü</div><div id="track-artist" style="font-size:14px;color:rgba(255,255,255,.7);margin-top:2px">Bakı Synth</div></div></div>
+<div id="bt-prog"><div id="progress-container" onclick="seekTrack(event)" style="height:20px;display:flex;align-items:center;cursor:pointer"><div style="width:100%;height:6px;border-radius:3px;background:rgba(255,255,255,.25)"><div id="progress-fill" style="width:32%;height:100%;border-radius:3px;background:#fff"></div></div></div>
+<div style="display:flex;justify-content:space-between;font-size:12px;color:rgba(255,255,255,.7)"><span id="time-elapsed">1:08</span><span id="time-total">3:34</span></div></div>
+<div style="display:flex;justify-content:center;align-items:center;gap:22px">
+<button class="cbtn" onclick="prevTrack()" aria-label="Əvvəlki"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg></button>
+<button class="cbtn" style="width:60px;height:60px" onclick="togglePlay()" aria-label="Oxut / Dayandır"><svg id="icon-play" class="hidden" width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg id="icon-pause" width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg></button>
+<button class="cbtn" onclick="nextTrack()" aria-label="Növbəti"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg></button>
+</div></div>
+</section>
+<section class="glass-panel" style="flex:1;min-width:0;position:relative;overflow:hidden;border-radius:24px">
+<div id="map" class="map-fallback-grid" style="position:absolute;inset:0"></div>
+<div class="glass-panel" style="position:absolute;left:14px;top:14px;z-index:10;display:flex;align-items:center;gap:12px;padding:10px 16px 10px 10px;border-radius:18px;max-width:62%">
+<div style="width:44px;height:44px;flex:none;border-radius:12px;color:#fff;display:flex;align-items:center;justify-content:center"><svg class="ic" style="stroke-width:2.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 20V9a3 3 0 013-3h8M15 2l4 4-4 4"/></svg></div>
+<div style="min-width:0"><div id="street-name" style="font-size:16px;font-weight:700">Bakı–Sumqayıt şosesi</div><div id="next-turn-dist" style="font-size:13px;color:var(--text-secondary)">Xırdalan dairəsi · 600 m</div></div></div>
+<div style="position:absolute;right:14px;top:14px;z-index:10;display:flex;gap:8px">
+<button id="btn-gps-mode" onclick="toggleGpsMode()" class="glass-panel" style="height:44px;padding:0 16px;border-radius:14px;font-size:14px;font-weight:700;color:#7aa8ff">SIM</button>
+<button id="btn-pitch" onclick="togglePitch()" class="glass-panel" style="height:44px;padding:0 16px;border-radius:14px;font-size:14px;font-weight:700">3D</button>
+<button onclick="recenterMap()" aria-label="Mərkəzə gətir" class="glass-panel" style="width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#7aa8ff"><svg class="ic" style="width:20px;height:20px" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v3m0 14v3m10-10h-3M5 12H2m15 0a5 5 0 11-10 0 5 5 0 0110 0z"/></svg></button></div>
+<div id="car-marker" style="position:absolute;left:50%;top:74%;transform:translate(-50%,-50%);z-index:10;pointer-events:none;width:48px;height:48px;border-radius:50%;background:rgba(61,117,230,.25);border:2px solid rgba(61,117,230,.7);display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2L4.5 20.3l.7.7L12 18l6.8 3 .7-.7z"/></svg></div>
+<div id="map-status-toast" class="hidden" style="position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:10;padding:4px 12px;border-radius:999px;font-size:11px;background:rgba(245,158,11,.2);color:#fcd34d;border:1px solid rgba(245,158,11,.3)">Xəritə yüklənmir (internet yoxdur?)</div>
+</section>
+<div style="display:none"><span id="status-date"></span><span id="mode-indicator"></span><span id="heading-value"></span><span id="trip-distance"></span><span id="gear-badge"></span><span id="eq-visual"></span><canvas id="road-canvas"></canvas></div>
+</main>
 
     <!-- =========================================
          BOTTOM FIXED QUICK ACCESS BAR
          ========================================= -->
-    <footer class="px-2.5 pb-2.5 pt-1 shrink-0">
-      <nav class="glass-panel rounded-2xl px-2 py-1.5 flex items-center justify-around gap-1"><button onclick="appBtn('Radio')" class="flex-1 flex flex-col items-center justify-center gap-0.5 py-2 rounded-xl hover:bg-white/10 active:scale-95 transition text-sm font-semibold"><span class="text-2xl leading-none">📻</span><span>Radio</span></button><button onclick="appBtn('Musiqi')" class="flex-1 flex flex-col items-center justify-center gap-0.5 py-2 rounded-xl hover:bg-white/10 active:scale-95 transition text-sm font-semibold"><span class="text-2xl leading-none">🎵</span><span>Musiqi</span></button><button onclick="appBtn('Bluetooth')" class="flex-1 flex flex-col items-center justify-center gap-0.5 py-2 rounded-xl hover:bg-white/10 active:scale-95 transition text-sm font-semibold"><span class="text-2xl leading-none">🔵</span><span>Bluetooth</span></button><button onclick="appBtn('Zəng')" class="flex-1 flex flex-col items-center justify-center gap-0.5 py-2 rounded-xl hover:bg-white/10 active:scale-95 transition text-sm font-semibold"><span class="text-2xl leading-none">📞</span><span>Zəng</span></button><button onclick="openSettings()" class="flex-1 flex flex-col items-center justify-center gap-0.5 py-2 rounded-xl hover:bg-white/10 active:scale-95 transition text-sm font-semibold"><span class="text-2xl leading-none">⚙️</span><span>Ayarlar</span></button></nav>
-    </footer>
-  </div>
+      </div>
 
   <!-- =========================================
        SETTINGS MODAL (Control Center)
@@ -483,9 +332,9 @@
     };
 
     const tracks = [
-      { title: 'Gecə Sürüşü', artist: 'Bakı Synth · Bluetooth Audio', duration: 214, colors: 'conic-gradient(from 0deg, #0ea5e9, #6366f1, #ec4899, #0f172a, #0ea5e9)' },
-      { title: 'Xəzər Sahili', artist: 'Caspian Drive · Phone BT', duration: 198, colors: 'conic-gradient(from 90deg, #10b981, #06b6d4, #3b82f6, #0f172a, #10b981)' },
-      { title: 'İpək Yolu 2026', artist: 'Azərbaycan Chill · BT Audio', duration: 245, colors: 'conic-gradient(from 180deg, #f59e0b, #ef4444, #8b5cf6, #0f172a, #f59e0b)' }
+      { title: 'Gecə Sürüşü', artist: 'Bakı Synth · Bluetooth Audio', duration: 214, colors: 'linear-gradient(135deg,#d65a4a,#7a1f22 55%,#2a0d0e)' },
+      { title: 'Xəzər Sahili', artist: 'Caspian Drive · Phone BT', duration: 198, colors: 'linear-gradient(135deg,#3ba39a,#1c4f6e 55%,#0d1f2e)' },
+      { title: 'İpək Yolu 2026', artist: 'Azərbaycan Chill · BT Audio', duration: 245, colors: 'linear-gradient(135deg,#e0a030,#8a3b1c 55%,#2a1209)' }
     ];
 
     // Baku - Khirdalan realistic loop waypoints [lng, lat, streetName, nextTurn, limit]
@@ -935,6 +784,8 @@
       setText('heading-value', Math.round(state.heading) + '° ' + headingToAz(state.heading));
       setText('trip-distance', state.tripKm.toFixed(1) + ' km');
       setText('gear-badge', state.speed === 0 ? 'P' : 'D');
+      const sb = Math.round(Math.min(state.speed, 140) / 140 * 300);
+      if (_tx.bar !== sb) { _tx.bar = sb; (_el.bar || (_el.bar = document.getElementById('speed-bar'))).setAttribute('x2', sb); }
 
       updateCamera(false, now);
       if (now - lastRoad > 33) { lastRoad = now; drawRoad(); }
