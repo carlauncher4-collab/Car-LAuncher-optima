@@ -221,12 +221,24 @@
 <section class="glass-panel" style="flex:1;min-width:0;position:relative;overflow:hidden;border-radius:24px">
 <div id="map" class="map-fallback-grid" style="position:absolute;inset:0"></div>
 <div class="glass-panel" style="position:absolute;left:14px;top:14px;z-index:10;display:flex;align-items:center;gap:12px;padding:10px 16px 10px 10px;border-radius:18px;max-width:62%">
-<div style="width:44px;height:44px;flex:none;border-radius:12px;color:#fff;display:flex;align-items:center;justify-content:center"><svg class="ic" style="stroke-width:2.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 20V9a3 3 0 013-3h8M15 2l4 4-4 4"/></svg></div>
+<div style="width:44px;height:44px;flex:none;border-radius:12px;color:#fff;display:flex;align-items:center;justify-content:center"><svg id="turn-ic" class="ic" style="stroke-width:2.5;transition:transform .2s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 12l7-7 7 7"/></svg></div>
 <div style="min-width:0"><div id="street-name" style="font-size:16px;font-weight:700">Bakı–Sumqayıt şosesi</div><div id="next-turn-dist" style="font-size:13px;color:var(--text-secondary)">Xırdalan dairəsi · 600 m</div></div></div>
 <div style="position:absolute;right:14px;top:14px;z-index:10;display:flex;gap:8px">
+<button onclick="openSearch()" aria-label="Ünvan axtar" class="glass-panel" style="width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#7aa8ff"><svg class="ic" style="width:22px;height:22px" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
 <button id="btn-gps-mode" onclick="toggleGpsMode()" class="glass-panel" style="height:44px;padding:0 16px;border-radius:14px;font-size:14px;font-weight:700;color:#7aa8ff">SIM</button>
 <button id="btn-pitch" onclick="togglePitch()" class="glass-panel" style="height:44px;padding:0 16px;border-radius:14px;font-size:14px;font-weight:700">3D</button>
 <button onclick="recenterMap()" aria-label="Mərkəzə gətir" class="glass-panel" style="width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#7aa8ff"><svg class="ic" style="width:20px;height:20px" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v3m0 14v3m10-10h-3M5 12H2m15 0a5 5 0 11-10 0 5 5 0 0110 0z"/></svg></button></div>
+<div id="search-panel" class="glass-panel" style="display:none;position:absolute;inset:0;z-index:30;border-radius:24px;padding:14px;flex-direction:column;gap:10px;background:var(--bg-panel-solid)">
+<div style="display:flex;gap:8px"><input id="search-input" type="search" autocomplete="off" placeholder="Ünvan və ya yer axtar" oninput="onSearchInput(this.value)" onkeydown="if(event.key==='Enter')runSearch(this.value)" style="flex:1;min-width:0;height:52px;border-radius:14px;padding:0 16px;font-size:18px;background:rgba(255,255,255,.08);color:var(--text-primary);border:1px solid var(--border-panel);outline:none;-webkit-user-select:text;user-select:text">
+<button onclick="closeSearch()" aria-label="Bağla" class="glass-panel" style="width:52px;height:52px;border-radius:14px;font-size:20px;font-weight:700">✕</button></div>
+<div id="search-msg" style="font-size:13px;color:var(--text-secondary)"></div>
+<div id="search-results" style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px"></div>
+<div style="font-size:11px;color:var(--text-secondary)">Axtarış: Photon · Marşrut: OSRM · © OpenStreetMap iştirakçıları</div></div>
+<div id="route-bar" class="glass-panel" style="display:none;position:absolute;left:14px;right:14px;bottom:14px;z-index:20;border-radius:18px;padding:10px 14px;align-items:center;gap:12px">
+<div style="flex:1;min-width:0"><div id="rt-name" style="font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">—</div>
+<div style="font-size:13px;color:var(--text-secondary)"><span id="rt-eta">--:--</span> · <span id="rt-dur">-</span> · <span id="rt-dist">-</span></div></div>
+<button id="rt-start" onclick="startNav()" style="height:48px;padding:0 20px;border-radius:14px;background:var(--accent);color:#fff;font-weight:700;font-size:15px;border:0">Başla</button>
+<button id="rt-cancel" onclick="stopNav()" style="height:48px;padding:0 16px;border-radius:14px;font-weight:700;font-size:15px;border:1px solid var(--border-panel);background:rgba(255,255,255,.08);color:var(--text-primary)">Ləğv et</button></div>
 <div id="car-marker" style="position:absolute;left:50%;top:74%;transform:translate(-50%,-50%);z-index:10;pointer-events:none;width:48px;height:48px;border-radius:50%;background:rgba(61,117,230,.25);border:2px solid rgba(61,117,230,.7);display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2L4.5 20.3l.7.7L12 18l6.8 3 .7-.7z"/></svg></div>
 <div id="map-status-toast" class="hidden" style="position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:10;padding:4px 12px;border-radius:999px;font-size:11px;background:rgba(245,158,11,.2);color:#fcd34d;border:1px solid rgba(245,158,11,.3)">Xəritə yüklənmir (internet yoxdur?)</div>
 </section>
@@ -314,7 +326,7 @@
       fastMode: false,
       useRealGps: false,
       simSpeed: 65,
-      speed: 65,
+      speed: 0,
       heading: 315,
       tripKm: 0,
       pitch3D: true,
@@ -467,7 +479,7 @@
           document.getElementById('map-status-toast').classList.add('hidden');
         });
         map.once('idle', () => { perfStart = performance.now(); });
-        map.on('style.load', toggle3D);
+        map.on('style.load', () => { toggle3D(); drawRoute(); });
         map.on('dragstart', () => { state.follow = false; });
       } catch (e) {
         document.getElementById('map-status-toast').classList.remove('hidden');
@@ -538,6 +550,10 @@
         }
       }
       if (hasHd) state.gpsHeading = c.heading;
+      if (state.gpsTarget && spd !== null && spd < 3 &&
+          haversineKm(state.gpsTarget.lat, state.gpsTarget.lng, p.lat, p.lng) < Math.max(0.01, (c.accuracy || 0) / 1000)) {
+        state.gpsSpeed = 0; state.lastFix = p; return;
+      }
       if (spd !== null) state.gpsSpeed = spd < 3 ? 0 : spd;
       state.gpsTarget = p; state.lastFix = p;
       if (!state.gpsInit) { state.lat = p.lat; state.lng = p.lng; state.gpsInit = true; loadTemp(); }
@@ -558,7 +574,8 @@
       setText('street-name', 'Real GPS'); setText('next-turn-dist', 'Siqnal gözlənilir…'); setText('speed-limit', '–');
       gpsWatchId = navigator.geolocation.watchPosition(onFix, err => {
         if (err && err.code === 3) return;
-        showToast('GPS siqnalı alınmadı. Simulyasiyaya qaytarılır.');
+        setSimSpeed(0);
+        showToast('GPS siqnalı yoxdur. Xəritə dayandı; hərəkət üçün Ayarlar-da sürəti artır.');
         setGpsMode(false);
       }, { enableHighAccuracy: true, maximumAge: 1000, timeout: 10000 });
       showToast('Real GPS aktivləşdirildi');
@@ -728,7 +745,9 @@
 
       if (!state.useRealGps) {
         state.speed = state.simSpeed;
-        if (state.speed > 0) {
+        if (NAV.active) {
+          simAlongRoute(dt);
+        } else if (state.speed > 0) {
           // Advance along Bakı–Xırdalan loop
           const si = Math.floor(state.routeProgress) % routePoints.length, sj = (si + 1) % routePoints.length;
           const segKm = Math.max(0.05, haversineKm(routePoints[si].lat, routePoints[si].lng, routePoints[sj].lat, routePoints[sj].lng));
@@ -788,6 +807,7 @@
       if (_tx.bar !== sb) { _tx.bar = sb; (_el.bar || (_el.bar = document.getElementById('speed-bar'))).setAttribute('x2', sb); }
 
       updateCamera(false, now);
+      if (NAV.route) updateNav(now);
       if (now - lastRoad > 33) { lastRoad = now; drawRoad(); }
 
       if (perfStart && !perfChecked) {
@@ -952,6 +972,195 @@
     // =========================================================
     // 10. BOOTSTRAP
     // =========================================================
+const NAV = { route: false, active: false, coords: [], cum: [], steps: [], total: 0, dur: 0, idx: 0, dest: null, off: 0, lastT: 0, lastReroute: 0, simDist: 0, simIdx: 0 };
+    const API_GEO = 'https://photon.komoot.io/api/';
+    const API_ROUTE = 'https://router.project-osrm.org/route/v1/driving/';
+    const MOD = { 'left': 'Sola', 'right': 'Sağa', 'slight left': 'Azca sola', 'slight right': 'Azca sağa', 'sharp left': 'Kəskin sola', 'sharp right': 'Kəskin sağa' };
+    const ROT = { 'left': -90, 'right': 90, 'slight left': -45, 'slight right': 45, 'sharp left': -135, 'sharp right': 135, 'straight': 0, 'uturn': 180 };
+    let searchTimer = null, searchSeq = 0;
+    function byId(id) { return document.getElementById(id); }
+
+    function instrText(st) {
+      const m = st.maneuver, t = m.type, md = m.modifier;
+      if (t === 'arrive') return 'Təyinat yeri';
+      if (t === 'depart') return 'Yola düş';
+      if (t === 'roundabout' || t === 'rotary' || t === 'roundabout turn') return 'Dairədən çıx' + (m.exit ? ' · ' + m.exit + '-ci çıxış' : '');
+      if (md === 'uturn') return 'Geri dön';
+      if (!md || md === 'straight') return 'Düz davam et';
+      return (MOD[md] || '') + ' dön';
+    }
+    function getRecents() { try { return JSON.parse(localStorage.getItem('carOSrecent')) || []; } catch (e) { return []; } }
+    function addRecent(p) {
+      try {
+        const l = getRecents().filter(x => x.name !== p.name || x.sub !== p.sub);
+        l.unshift(p); localStorage.setItem('carOSrecent', JSON.stringify(l.slice(0, 6)));
+      } catch (e) {}
+    }
+    function openSearch() {
+      byId('search-panel').style.display = 'flex';
+      const i = byId('search-input'); i.value = '';
+      const r = getRecents(); renderResults(r, r.length ? 'Son ünvanlar' : 'Ünvan yaz (ən azı 3 hərf)');
+      setTimeout(() => i.focus(), 60);
+    }
+    function closeSearch() { byId('search-panel').style.display = 'none'; byId('search-input').blur(); }
+    function onSearchInput(v) {
+      clearTimeout(searchTimer); v = v.trim();
+      if (!v) { const r = getRecents(); renderResults(r, r.length ? 'Son ünvanlar' : ''); return; }
+      if (v.length < 3) return;
+      searchTimer = setTimeout(() => runSearch(v), 900);
+    }
+    function runSearch(q) {
+      q = (q || '').trim(); if (q.length < 2) return;
+      const seq = ++searchSeq; byId('search-msg').textContent = 'Axtarılır…';
+      fetch(API_GEO + '?q=' + encodeURIComponent(q) + '&limit=6&lat=' + state.lat + '&lon=' + state.lng)
+        .then(r => r.json()).then(j => {
+          if (seq !== searchSeq) return;
+          const list = (j.features || []).map(f => {
+            const p = f.properties || {}, c = f.geometry.coordinates;
+            const sub = [p.street ? p.street + (p.housenumber ? ' ' + p.housenumber : '') : '', p.district, p.city, p.state].filter(Boolean).join(', ');
+            return { name: p.name || p.street || 'Naməlum yer', sub: sub || p.country || '', lng: c[0], lat: c[1] };
+          });
+          renderResults(list, list.length ? '' : 'Nəticə tapılmadı. Başqa sözlə yaz.');
+        }).catch(() => { if (seq === searchSeq) byId('search-msg').textContent = 'Axtarış alınmadı. İnternet var?'; });
+    }
+    function renderResults(list, msg) {
+      byId('search-msg').textContent = msg || '';
+      const box = byId('search-results'); box.textContent = '';
+      list.forEach(p => {
+        const b = document.createElement('button');
+        b.style.cssText = 'text-align:left;min-height:56px;padding:8px 14px;border-radius:14px;border:1px solid var(--border-panel);background:rgba(255,255,255,.06);color:var(--text-primary)';
+        const n = document.createElement('div'); n.style.cssText = 'font-size:16px;font-weight:700'; n.textContent = p.name;
+        const t = document.createElement('div'); t.style.cssText = 'font-size:13px;color:var(--text-secondary)'; t.textContent = p.sub;
+        b.appendChild(n); b.appendChild(t); b.onclick = () => { addRecent(p); closeSearch(); buildRoute(p); };
+        box.appendChild(b);
+      });
+    }
+
+    function fc(feat) { return { type: 'FeatureCollection', features: feat ? [feat] : [] }; }
+    function drawRoute() {
+      if (!map) return;
+      try {
+        const line = fc(NAV.route ? { type: 'Feature', geometry: { type: 'LineString', coordinates: NAV.coords } } : null);
+        const dst = fc(NAV.route && NAV.dest ? { type: 'Feature', geometry: { type: 'Point', coordinates: [NAV.dest.lng, NAV.dest.lat] } } : null);
+        if (map.getSource('route')) map.getSource('route').setData(line); else {
+          map.addSource('route', { type: 'geojson', data: line });
+          map.addLayer({ id: 'route-casing', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#264d9c', 'line-width': 13 } });
+          map.addLayer({ id: 'route-line', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#3d75e6', 'line-width': 8 } });
+        }
+        if (map.getSource('dest')) map.getSource('dest').setData(dst); else {
+          map.addSource('dest', { type: 'geojson', data: dst });
+          map.addLayer({ id: 'dest-pt', type: 'circle', source: 'dest', paint: { 'circle-radius': 9, 'circle-color': '#ff453a', 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 3 } });
+        }
+      } catch (e) {}
+    }
+    function buildRoute(dest, silent) {
+      if (state.useRealGps && !state.gpsInit) { showToast('GPS siqnalı gözlənilir. Bir az sonra yenidən cəhd et.'); return; }
+      showToast(silent ? 'Marşrut yenilənir…' : 'Marşrut hesablanır…');
+      fetch(API_ROUTE + state.lng + ',' + state.lat + ';' + dest.lng + ',' + dest.lat + '?overview=full&geometries=geojson&steps=true')
+        .then(r => r.json()).then(j => {
+          const r = j.routes && j.routes[0]; if (!r) throw new Error('no route');
+          NAV.coords = r.geometry.coordinates; NAV.dur = r.duration; NAV.dest = dest;
+          NAV.cum = [0];
+          for (let i = 1; i < NAV.coords.length; i++) {
+            const a = NAV.coords[i - 1], b = NAV.coords[i];
+            NAV.cum.push(NAV.cum[i - 1] + haversineKm(a[1], a[0], b[1], b[0]) * 1000);
+          }
+          NAV.total = NAV.cum[NAV.cum.length - 1] || r.distance;
+          NAV.steps = []; let from = 0;
+          (r.legs[0].steps || []).forEach(st => {
+            const loc = st.maneuver.location; let best = from, bd = 1e12;
+            for (let i = from; i < NAV.coords.length; i++) {
+              const d = Math.abs(NAV.coords[i][0] - loc[0]) + Math.abs(NAV.coords[i][1] - loc[1]);
+              if (d < bd) { bd = d; best = i; } if (bd < 1e-9) break;
+            }
+            from = best; NAV.steps.push({ text: instrText(st), name: st.name || '', m: st.maneuver, mIdx: best });
+          });
+          NAV.route = true; NAV.idx = 0; NAV.simDist = 0; NAV.simIdx = 0; NAV.off = 0;
+          drawRoute();
+          if (silent) return;
+          NAV.active = false; showBar(false); fitRoute();
+        }).catch(() => showToast('Marşrut tapılmadı. İnternet və ya təyinat yerini yoxla.'));
+    }
+    function fitRoute() {
+      if (!map || !NAV.coords.length) return;
+      const b = new maplibregl.LngLatBounds();
+      NAV.coords.forEach(c => b.extend(c));
+      state.follow = false;
+      map.jumpTo({ padding: { top: 0, bottom: 0, left: 0, right: 0 } });
+      map.fitBounds(b, { padding: { top: 90, bottom: 110, left: 40, right: 40 }, pitch: 0, bearing: 0, duration: 600 });
+    }
+    function updateBar(rem) {
+      if (rem == null) rem = NAV.total - (NAV.cum[NAV.idx] || 0);
+      const sec = NAV.total ? rem * NAV.dur / NAV.total : 0, eta = new Date(Date.now() + sec * 1000);
+      setText('rt-eta', String(eta.getHours()).padStart(2, '0') + ':' + String(eta.getMinutes()).padStart(2, '0'));
+      setText('rt-dur', Math.max(1, Math.round(sec / 60)) + ' dəq');
+      setText('rt-dist', rem >= 1000 ? (rem / 1000).toFixed(1) + ' km' : Math.round(rem) + ' m');
+    }
+    function showBar(active) {
+      byId('route-bar').style.display = 'flex';
+      byId('rt-start').style.display = active ? 'none' : 'block';
+      byId('rt-cancel').textContent = active ? 'Dayandır' : 'Ləğv et';
+      setText('rt-name', NAV.dest ? NAV.dest.name : '—'); updateBar();
+    }
+    function startNav() {
+      if (!NAV.route) return;
+      NAV.active = true; NAV.simDist = 0; NAV.simIdx = 0; NAV.idx = 0; state.follow = true;
+      const a = NAV.coords[0], b = NAV.coords[Math.min(3, NAV.coords.length - 1)];
+      state.heading = calcBearing(a[1], a[0], b[1], b[0]);
+      showBar(true); updateCamera(true);
+    }
+    function stopNav() {
+      NAV.route = false; NAV.active = false; NAV.coords = []; NAV.steps = []; NAV.dest = null;
+      byId('route-bar').style.display = 'none'; drawRoute();
+      setText('street-name', state.useRealGps ? 'Real GPS' : 'Simulyasiya'); setText('next-turn-dist', '');
+      byId('turn-ic').style.transform = 'rotate(0deg)'; state.follow = true;
+    }
+    function nearestIdx(from, to) {
+      let best = from, bd = 1e12;
+      for (let i = Math.max(0, from); i < Math.min(NAV.coords.length, to); i++) {
+        const c = NAV.coords[i], d = haversineKm(state.lat, state.lng, c[1], c[0]) * 1000;
+        if (d < bd) { bd = d; best = i; }
+      }
+      return { i: best, d: bd };
+    }
+    function updateNav(now) {
+      if (now - NAV.lastT < 500 || !NAV.coords.length) return;
+      NAV.lastT = now;
+      let r = nearestIdx(NAV.idx - 3, NAV.idx + 120);
+      if (r.d > 70) r = nearestIdx(0, NAV.coords.length);
+      if (r.d <= 70) { NAV.idx = r.i; NAV.off = 0; }
+      else if (NAV.active) {
+        NAV.off++;
+        if (NAV.off >= 6 && now - NAV.lastReroute > 20000 && NAV.dest) { NAV.lastReroute = now; NAV.off = 0; buildRoute(NAV.dest, true); }
+        return;
+      }
+      if (!NAV.active) return;
+      const rem = NAV.total - NAV.cum[NAV.idx];
+      let st = null;
+      for (let i = 0; i < NAV.steps.length; i++) { if (NAV.steps[i].mIdx > NAV.idx) { st = NAV.steps[i]; break; } }
+      if (!st) st = NAV.steps[NAV.steps.length - 1];
+      if (st) {
+        const d = Math.max(0, NAV.cum[st.mIdx] - NAV.cum[NAV.idx]);
+        setText('street-name', st.text + (st.name ? ' · ' + st.name : ''));
+        setText('next-turn-dist', d >= 1000 ? (d / 1000).toFixed(1) + ' km' : Math.round(d / 10) * 10 + ' m');
+        byId('turn-ic').style.transform = 'rotate(' + (ROT[st.m.modifier] || 0) + 'deg)';
+      }
+      updateBar(rem);
+      if (rem < 30) { showToast('Təyinat yerinə çatdınız'); stopNav(); }
+    }
+    function simAlongRoute(dt) {
+      NAV.simDist = Math.min(NAV.total, NAV.simDist + state.speed / 3.6 * dt);
+      let i = NAV.simIdx; while (i < NAV.cum.length - 2 && NAV.cum[i + 1] < NAV.simDist) i++;
+      NAV.simIdx = i;
+      const a = NAV.coords[i], b = NAV.coords[i + 1] || a, seg = (NAV.cum[i + 1] - NAV.cum[i]) || 1;
+      const f = Math.max(0, Math.min(1, (NAV.simDist - NAV.cum[i]) / seg));
+      state.lng = a[0] + (b[0] - a[0]) * f; state.lat = a[1] + (b[1] - a[1]) * f;
+      const diff = angDiff(calcBearing(a[1], a[0], b[1], b[0]), state.heading);
+      state.heading = (state.heading + diff * Math.min(1, dt * 3) + 360) % 360;
+      state.curvature = Math.max(-1, Math.min(1, diff / 35));
+      state.tripKm += state.speed / 3600 * dt;
+    }
+
     window.addEventListener('resize', resizeRoadCanvas);
     window.addEventListener('online', updNet);
     window.addEventListener('offline', updNet);
@@ -959,6 +1168,7 @@
       if (loadSettings()) perfChecked = true;
       resizeRoadCanvas();
       initMap();
+      if (navigator.geolocation) setGpsMode(true);
       updNet(); updateAutoLabel(); keepAwake(); loadTemp();
       setInterval(loadTemp, 900000);
       requestAnimationFrame(animate);
