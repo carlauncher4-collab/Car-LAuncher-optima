@@ -182,6 +182,7 @@
     .ic{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
     .cbtn{width:48px;height:48px;border:0;border-radius:50%;background:transparent;color:#fff;display:flex;align-items:center;justify-content:center}
     @media (max-height:430px){#bt-prog{display:none}#album-disc{width:44px!important;height:44px!important}}
+    body.fast-mode #flip-inner{transition:none!important}
   </style>
 </head>
 <body>
@@ -205,8 +206,8 @@
 <svg width="100%" height="14" viewBox="0 0 300 14" aria-hidden="true"><line x1="0" y1="7" x2="300" y2="7" stroke="#3a3b40" stroke-width="10" stroke-dasharray="8 4"/><line id="speed-bar" x1="0" y1="7" x2="140" y2="7" stroke="#3d75e6" stroke-width="10" stroke-dasharray="8 4"/></svg>
 <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px;text-align:center"><div><div id="st-km" style="font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2">0</div><div style="font-size:11px;color:var(--text-secondary);white-space:nowrap">Məsafə km</div></div><div><div id="st-time" style="font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2">0</div><div style="font-size:11px;color:var(--text-secondary);white-space:nowrap">Vaxt</div></div><div><div id="st-avg" style="font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2">0</div><div style="font-size:11px;color:var(--text-secondary);white-space:nowrap">Orta km/saat</div></div><div><div id="st-max" style="font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2">0</div><div style="font-size:11px;color:var(--text-secondary);white-space:nowrap">Maks km/saat</div></div></div>
 </div>
-<div class="glass-panel" style="flex:1;min-height:0;box-sizing:border-box;border-radius:24px;padding:14px 16px;background:linear-gradient(165deg,#6a2b2d,#2b1517);display:flex;flex-direction:column;justify-content:space-between">
-<div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:rgba(255,255,255,.85)"><span style="width:8px;height:8px;border-radius:50%;background:#7aa8ff"></span>Musiqi · demo</div>
+<div id="flip" style="flex:1;min-height:0;position:relative;perspective:1100px"><div id="flip-inner" style="position:absolute;top:0;right:0;bottom:0;left:0;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,.7,.2,1)"><div id="face-music" style="position:absolute;top:0;right:0;bottom:0;left:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-sizing:border-box;border-radius:24px;border:1px solid rgba(255,255,255,.08);padding:14px 16px;background:linear-gradient(165deg,#6a2b2d,#2b1517);display:flex;flex-direction:column;justify-content:space-between">
+<div style="display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600;color:rgba(255,255,255,.85)"><span style="display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:50%;background:#7aa8ff"></span>Musiqi · demo</span><button onclick="flipBy(-1)" aria-label="Radio" style="height:40px;padding:0 14px;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font-size:13px;font-weight:700;border:0">Radio ›</button></div>
 <div style="display:flex;align-items:center;gap:14px;min-width:0">
 <div id="album-disc" style="width:80px;height:80px;border-radius:10px;flex:none;background:linear-gradient(135deg,#d65a4a,#7a1f22 55%,#2a0d0e);box-shadow:0 6px 16px rgba(0,0,0,.45)"></div>
 <div style="min-width:0"><div id="track-title" style="font-size:18px;font-weight:700;color:#fff">Gecə Sürüşü</div><div id="track-artist" style="font-size:14px;color:rgba(255,255,255,.7);margin-top:2px">Bakı Synth</div></div></div>
@@ -216,7 +217,7 @@
 <button class="cbtn" onclick="prevTrack()" aria-label="Əvvəlki"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg></button>
 <button class="cbtn" style="width:60px;height:60px" onclick="togglePlay()" aria-label="Oxut / Dayandır"><svg id="icon-play" class="hidden" width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg id="icon-pause" width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg></button>
 <button class="cbtn" onclick="nextTrack()" aria-label="Növbəti"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg></button>
-</div></div>
+</div></div><div id="face-radio" style="position:absolute;top:0;right:0;bottom:0;left:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:rotateY(180deg);pointer-events:none;box-sizing:border-box;border-radius:24px;border:1px solid rgba(255,255,255,.08);padding:12px;background:linear-gradient(165deg,#1b3a5c,#101c2e);color:#fff;display:flex;flex-direction:column;gap:8px"><div style="display:flex;align-items:center;justify-content:space-between"><button onclick="flipBy(1)" aria-label="Musiqi" style="height:40px;padding:0 14px;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font-size:13px;font-weight:700;border:0">‹ Musiqi</button><span style="font-size:13px;font-weight:700;color:rgba(255,255,255,.85)">Online radio</span></div><div style="display:flex;gap:6px"><button onclick="openCountries()" style="flex:none;max-width:46%;height:44px;padding:0 12px;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font-weight:700;font-size:14px;border:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span id="rd-cc">Azərbaycan</span> ▾</button><input id="rd-q" type="search" autocomplete="off" placeholder="Stansiya axtar" oninput="radioFilter(this.value)" style="flex:1;min-width:0;height:44px;border-radius:12px;padding:0 12px;font-size:15px;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.15);outline:none;-webkit-user-select:text;user-select:text"></div><div id="rd-msg" style="font-size:12px;color:rgba(255,255,255,.7)">Radio üçün sola/sağa sürüşdür.</div><div id="rd-list" style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:5px"></div><div style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:14px;background:rgba(0,0,0,.3)"><div style="flex:1;min-width:0"><div id="rd-now" style="font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Stansiya seçilməyib</div><div id="rd-state" style="font-size:12px;color:rgba(255,255,255,.7)"></div></div><button onclick="toggleRadio()" aria-label="Oxut / Dayandır" class="cbtn" style="width:52px;height:52px;background:rgba(255,255,255,.14)"><svg id="rd-ic-play" width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg id="rd-ic-stop" style="display:none" width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg></button></div><div id="rd-cpanel" style="display:none;position:absolute;top:0;right:0;bottom:0;left:0;z-index:5;border-radius:24px;padding:12px;background:#101c2e;flex-direction:column;gap:8px"><div style="display:flex;gap:6px"><input id="rd-cq" type="search" autocomplete="off" placeholder="Ölkə axtar (məs. Turkey)" oninput="renderCountries(this.value)" style="flex:1;min-width:0;height:44px;border-radius:12px;padding:0 12px;font-size:15px;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.15);outline:none;-webkit-user-select:text;user-select:text"><button onclick="closeCountries()" aria-label="Bağla" style="width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font-size:18px;font-weight:700;border:0">✕</button></div><div id="rd-cmsg" style="font-size:12px;color:rgba(255,255,255,.7)"></div><div id="rd-clist" style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:5px"></div></div></div></div></div>
 </section>
 <section class="glass-panel" style="flex:1;min-width:0;position:relative;overflow:hidden;border-radius:24px">
 <div id="map" class="map-fallback-grid" style="position:absolute;inset:0"></div>
@@ -858,6 +859,7 @@
     }
 
     function togglePlay() {
+      if (!state.isPlaying) stopRadio();
       state.isPlaying = !state.isPlaying;
       document.getElementById('icon-play').classList.toggle('hidden', state.isPlaying);
       document.getElementById('icon-pause').classList.toggle('hidden', !state.isPlaying);
@@ -1256,6 +1258,129 @@ let lastStat = 0, lastSave = 0, pickFor = null, iceWarned = false;
         setText('st-max', String(Math.round(state.tripMax)));
       }
       if (now - lastSave > 10000) { lastSave = now; saveTrip(); }
+    }
+const RB = ['https://de1.api.radio-browser.info', 'https://de2.api.radio-browser.info', 'https://nl1.api.radio-browser.info', 'https://at1.api.radio-browser.info'];
+    const radio = { cc: 'AZ', list: [], shown: 40, cur: null, countries: null, q: '', loaded: false, playing: false, loading: false };
+    const rAudio = new Audio();
+    let rot = 0;
+    function rbFetch(path) {
+      const order = RB.slice().sort(() => Math.random() - 0.5); let i = 0;
+      const next = () => i >= order.length ? Promise.reject(new Error('rb'))
+        : fetch(order[i++] + path).then(r => { if (!r.ok) throw new Error('bad'); return r.json(); }).catch(next);
+      return next();
+    }
+    function flipBy(d) {
+      rot += d * 180;
+      byId('flip-inner').style.transform = 'rotateY(' + rot + 'deg)';
+      const f = Math.abs(Math.round(rot / 180)) % 2 === 1;
+      byId('face-music').style.pointerEvents = f ? 'none' : 'auto';
+      byId('face-radio').style.pointerEvents = f ? 'auto' : 'none';
+      if (f && !radio.loaded) { radio.loaded = true; loadStations('AZ'); }
+    }
+    (function () {
+      const el = byId('flip'); let x0 = 0, y0 = 0, on = false;
+      const end = (x, y) => {
+        if (!on) return; on = false;
+        const dx = x - x0, dy = y - y0;
+        if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) flipBy(dx < 0 ? -1 : 1);
+      };
+      el.addEventListener('touchstart', e => { if (e.target.tagName === 'INPUT') return; const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; on = true; }, { passive: true });
+      el.addEventListener('touchend', e => { const t = e.changedTouches[0]; end(t.clientX, t.clientY); }, { passive: true });
+      el.addEventListener('mousedown', e => { if (e.target.tagName === 'INPUT') return; x0 = e.clientX; y0 = e.clientY; on = true; });
+      el.addEventListener('mouseup', e => end(e.clientX, e.clientY));
+    })();
+
+    function loadStations(cc) {
+      radio.cc = cc; radio.list = [];
+      setText('rd-msg', 'Yüklənir…'); byId('rd-list').textContent = '';
+      rbFetch('/json/stations/bycountrycodeexact/' + cc + '?hidebroken=true&order=clickcount&reverse=true&limit=500')
+        .then(l => { radio.list = (l || []).filter(x => x.url_resolved || x.url); radio.shown = 40; renderRadio(); })
+        .catch(() => setText('rd-msg', 'Stansiyalar yüklənmədi. İnternet var?'));
+    }
+    function radioFilter(v) { radio.q = v.trim(); radio.shown = 40; renderRadio(); }
+    function renderRadio() {
+      const q = radio.q.toLowerCase();
+      const l = q ? radio.list.filter(x => (x.name || '').toLowerCase().indexOf(q) > -1) : radio.list;
+      setText('rd-msg', l.length ? l.length + ' stansiya' : 'Stansiya tapılmadı.');
+      const box = byId('rd-list'), st = box.scrollTop; box.textContent = '';
+      l.slice(0, radio.shown).forEach(x => {
+        const b = document.createElement('button'), on = radio.cur && radio.cur.stationuuid === x.stationuuid;
+        b.style.cssText = 'text-align:left;min-height:52px;padding:6px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.12);color:#fff;background:' + (on ? 'rgba(61,117,230,.45)' : 'rgba(255,255,255,.07)');
+        const n = document.createElement('div'); n.style.cssText = 'font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis'; n.textContent = (x.name || '').trim() || 'Adsız';
+        const t = document.createElement('div'); t.style.cssText = 'font-size:12px;color:rgba(255,255,255,.65)';
+        t.textContent = [x.bitrate ? x.bitrate + ' kbps' : '', x.codec || '', (x.tags || '').split(',').slice(0, 2).join(', ')].filter(Boolean).join(' · ');
+        b.appendChild(n); b.appendChild(t); b.onclick = () => playStation(x); box.appendChild(b);
+      });
+      if (l.length > radio.shown) {
+        const m = document.createElement('button');
+        m.style.cssText = 'min-height:48px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#fff;font-weight:700';
+        m.textContent = 'Daha çox (' + (l.length - radio.shown) + ')';
+        m.onclick = () => { radio.shown += 40; renderRadio(); }; box.appendChild(m);
+      }
+      box.scrollTop = st;
+    }
+    function updateRadioUI() {
+      const active = radio.playing || radio.loading;
+      setText('rd-now', radio.cur ? (radio.cur.name || '').trim() : 'Stansiya seçilməyib');
+      setText('rd-state', radio.loading ? 'Yüklənir…' : radio.playing ? 'Çalır' : (radio.cur ? 'Dayandırıldı' : ''));
+      byId('rd-ic-play').style.display = active ? 'none' : 'block';
+      byId('rd-ic-stop').style.display = active ? 'block' : 'none';
+    }
+    function playStation(x) {
+      if (state.isPlaying) togglePlay();
+      radio.cur = x; radio.loading = true; radio.playing = false;
+      let url = x.url_resolved || x.url;
+      if (location.protocol === 'https:' && url.indexOf('http://') === 0) url = 'https://' + url.slice(7);
+      rAudio.src = url;
+      const p = rAudio.play(); if (p && p.catch) p.catch(() => {});
+      rbFetch('/json/url/' + x.stationuuid).catch(() => {});
+      updateRadioUI(); renderRadio();
+    }
+    function stopRadio() {
+      if (!radio.playing && !radio.loading) return;
+      rAudio.pause(); rAudio.removeAttribute('src'); rAudio.load();
+      radio.playing = false; radio.loading = false; updateRadioUI();
+    }
+    function toggleRadio() {
+      if (radio.playing || radio.loading) stopRadio(); else if (radio.cur) playStation(radio.cur);
+    }
+    rAudio.addEventListener('playing', () => { radio.playing = true; radio.loading = false; updateRadioUI(); });
+    rAudio.addEventListener('waiting', () => { radio.loading = true; updateRadioUI(); });
+    rAudio.addEventListener('error', () => {
+      if (!rAudio.getAttribute('src')) return;
+      radio.playing = false; radio.loading = false; updateRadioUI();
+      showToast('Bu stansiya çalınmır (HTTP və ya sönülü ola bilər). Başqasını seç.');
+    });
+
+    function openCountries() {
+      byId('rd-cpanel').style.display = 'flex'; byId('rd-cq').value = '';
+      if (radio.countries) { renderCountries(''); return; }
+      setText('rd-cmsg', 'Yüklənir…'); renderCountries('');
+      rbFetch('/json/countries').then(l => {
+        radio.countries = (l || []).filter(c => c.iso_3166_1 && c.stationcount > 0).sort((a, b) => b.stationcount - a.stationcount);
+        renderCountries('');
+      }).catch(() => setText('rd-cmsg', 'Ölkə siyahısı yüklənmədi.'));
+    }
+    function closeCountries() { byId('rd-cpanel').style.display = 'none'; }
+    function renderCountries(q) {
+      q = (q || '').trim().toLowerCase();
+      const box = byId('rd-clist'); box.textContent = '';
+      const add = (label, sub, cc, name) => {
+        const b = document.createElement('button');
+        b.style.cssText = 'text-align:left;min-height:48px;padding:6px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.07);color:#fff;display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:700';
+        const a = document.createElement('span'); a.textContent = label;
+        const c = document.createElement('span'); c.style.cssText = 'font-size:12px;font-weight:400;color:rgba(255,255,255,.65)'; c.textContent = sub;
+        b.appendChild(a); b.appendChild(c); b.onclick = () => selectCountry(cc, name); box.appendChild(b);
+      };
+      if (!q || 'azərbaycan azerbaijan'.indexOf(q) > -1) add('Azərbaycan', '', 'AZ', 'Azərbaycan');
+      if (!radio.countries) return;
+      setText('rd-cmsg', '');
+      radio.countries.filter(c => c.iso_3166_1 !== 'AZ' && (!q || c.name.toLowerCase().indexOf(q) > -1)).slice(0, 40)
+        .forEach(c => add(c.name, c.stationcount + ' stansiya', c.iso_3166_1, c.name));
+    }
+    function selectCountry(cc, name) {
+      radio.q = ''; byId('rd-q').value = ''; setText('rd-cc', name);
+      closeCountries(); loadStations(cc);
     }
     window.addEventListener('resize', resizeRoadCanvas);
     window.addEventListener('online', updNet);
