@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="az" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#090c12" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>Personal Car OS</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- MapLibre GL JS (3D Vector Map) -->
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-app: #070a10;
+      --bg-panel: rgba(16, 22, 34, 0.72);
+      --bg-panel-solid: rgba(15, 20, 30, 0.94);
+      --border-panel: rgba(255, 255, 255, 0.10);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.35);
+      --blur-amount: 18px;
+      --brightness: 1;
+    }
+
+    html.light {
+      --bg-app: #e2e8f0;
+      --bg-panel: rgba(255, 255, 255, 0.78);
+      --bg-panel-solid: rgba(248, 250, 252, 0.95);
+      --border-panel: rgba(15, 23, 42, 0.10);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --accent: #0284c7;
+      --accent-glow: rgba(2, 132, 199, 0.25);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: 'Inter', system-ui, sans-serif;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #app-brightness-layer {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(circle at 12% 15%, rgba(56, 189, 248, 0.12), transparent 36%),
+        radial-gradient(circle at 88% 20%, rgba(99, 102, 241, 0.12), transparent 38%),
+        var(--bg-app);
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .glass-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-panel);
+      backdrop-filter: blur(var(--blur-amount));
+      -webkit-backdrop-filter: blur(var(--blur-amount));
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    }
+
+    /* Sadə (Sürətli) rejim: Android 9 8227L kimi zəif GPU-lar üçün blur söndürülür */
+    body.fast-mode .glass-panel {
+      background: var(--bg-panel-solid);
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Spinning vinyl/album disc */
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .disc-spin {
+      animation: spinSlow 10s linear infinite;
+    }
+    .disc-paused {
+      animation-play-state: paused;
+    }
+
+    /* Equalizer bars */
+    @keyframes eqPulse {
+      0%, 100% { height: 22%; }
+      50% { height: 95%; }
+    }
+    .eq-bar {
+      width: 4px;
+      border-radius: 9999px;
+      background: var(--accent);
+      transition: height 0.2s ease;
+    }
+    .eq-active .eq-bar:nth-child(1) { animation: eqPulse 0.7s ease-in-out infinite; }
+    .eq-active .eq-bar:nth-child(2) { animation: eqPulse 0.55s ease-in-out infinite 0.15s; }
+    .eq-active .eq-bar:nth-child(3) { animation: eqPulse 0.85s ease-in-out infinite 0.05s; }
+    .eq-active .eq-bar:nth-child(4) { animation: eqPulse 0.6s ease-in-out infinite 0.25s; }
+
+    /* Custom range sliders */
+    input[type="range"].car-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: rgba(148, 163, 184, 0.35);
+      outline: none;
+    }
+    input[type="range"].car-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 10px var(--accent-glow);
+      cursor: pointer;
+    }
+
+    /* Map fallback grid if vector tiles fail offline */
+    .map-fallback-grid {
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.12) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+
+    /* Hide maplibre default attribution on compact headunit cleanly */
+    .maplibregl-ctrl-attrib {
+      font-size: 9px !important;
+      opacity: 0.45;
+    }
+
+    /* 3-zone proportions for landscape car monitor (27% / 46% / 27%) */
+    .car-grid {
+      display: grid;
+      grid-template-columns: 27% 46% 27%;
+      gap: 10px;
+      padding: 10px 10px 6px 10px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    @media (max-width: 720px) and (orientation: portrait) {
+      .car-grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: 34% 38% 28%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app-brightness-layer">
+    <!-- TOP STATUS STRIP (Ultra compact for 1024x600) -->
+    <header class="flex items-center justify-between px-4 pt-2 pb-1 text-xs font-medium shrink-0">
+      <div class="flex items-center gap-3">
+        <span id="status-clock" class="text-sm font-bold tracking-wide">19:06</span>
+        <span id="status-date" class="opacity-70 hidden sm:inline">17 Dek, Cümə axşamı</span>
+        <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/15 text-sky-400 border border-sky-400/20">
+          Personal Car OS
+        </span>
+      </div>
+
+      <div class="flex items-center gap-3 opacity-85">
+        <span id="mode-indicator" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-400/20">
+          Simulyasiya · Bakı–Xırdalan
+        </span>
+        <span class="flex items-center gap-1" title="Temperatur">
+          <span>🌡</span><span id="temp-value">--</span>
+        </span>
+        
+        <span class="flex items-center gap-1" id="net-icon" title="İnternet">
+          <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01M4.929 13.222a10 10 0 0114.142 0M1.757 10.05a14.5 14.5 0 0120.486 0" />
+          </svg>
+        </span>
+      </div>
+    </header>
+
+    <!-- MAIN 3-ZONE DASHBOARD (27% | 46% | 27%) -->
+    <main class="car-grid">
+
+      <!-- =========================================
+           ZONE 1 (27%): DRIVING + 3D ROAD CANVAS
+           ========================================= -->
+      <section class="glass-panel rounded-3xl p-3 flex flex-col justify-between relative overflow-hidden min-h-0">
+        <!-- Top Row: Speed Card + Speed Limit Sign -->
+        <div class="flex items-start justify-between gap-2 z-10">
+          <div class="flex flex-col">
+            <span class="text-[10px] uppercase tracking-[0.2em] opacity-60 font-semibold">Sürət</span>
+            <div class="flex items-baseline gap-1.5 leading-none mt-0.5">
+              <span id="speed-value" class="text-5xl xl:text-6xl font-extrabold tracking-tight tabular-nums">65</span>
+              <span class="text-xs font-semibold opacity-65">km/saat</span>
+            </div>
+          </div>
+
+          <!-- Speed Limit Circular Sign -->
+          <div class="w-12 h-12 rounded-full bg-white text-slate-900 border-[4px] border-red-600 flex items-center justify-center shadow-lg shrink-0">
+            <span id="speed-limit" class="text-lg font-extrabold tracking-tight">80</span>
+          </div>
+        </div>
+
+        <!-- Secondary telemetry row -->
+        <div class="flex items-center justify-between text-[11px] font-medium mt-2 z-10">
+          <div class="flex items-center gap-1.5 px-2 py-1 rounded-xl bg-white/5 border border-white/10">
+            <span class="text-sky-400">🧭</span>
+            <span id="heading-value" class="tabular-nums">0° Şm</span>
+          </div>
+          <div class="flex items-center gap-1.5 px-2 py-1 rounded-xl bg-white/5 border border-white/10">
+            <span class="opacity-65">Məsafə:</span>
+            <span id="trip-distance" class="font-semibold tabular-nums">0.0 km</span>
+          </div>
+        </div>
+
+        <!-- 3D Perspective Road Canvas (OSM geometry simulation, NO fake traffic cars) -->
+        <div class="relative flex-1 min-h-0 mt-2 rounded-2xl overflow-hidden border border-white/10 bg-slate-950/60">
+          <canvas id="road-canvas" class="w-full h-full block"></canvas>
+          <div class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[9px] font-semibold bg-black/50 text-sky-300 border border-white/10">
+            Yol animasiyası
+          </div>
+          <div id="gear-badge" class="absolute bottom-2 right-2 px-2 py-0.5 rounded-lg text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-400/30">
+            D
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================
+           ZONE 2 (46%): 3D NAVIGATION MAP (MapLibre)
+           ========================================= -->
+      <section class="glass-panel rounded-3xl relative overflow-hidden min-h-0 flex flex-col">
+        <!-- Map container with graceful fallback grid -->
+        <div id="map" class="w-full h-full map-fallback-grid"></div>
+
+        <!-- Top Turn / Street Banner (Liquid Glass Overlay) -->
+        <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none z-10">
+          <div class="glass-panel rounded-2xl px-3 py-2 flex items-center gap-2.5 pointer-events-auto">
+            <div class="w-8 h-8 rounded-xl bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-sky-400 font-bold text-lg">
+              ↱
+            </div>
+            <div>
+              <div id="street-name" class="text-xs font-bold leading-tight">Bakı–Sumqayıt şosesi</div>
+              <div id="next-turn-dist" class="text-[10px] opacity-70">Xırdalan dairəsi · 450 m</div>
+            </div>
+          </div>
+
+          <!-- Map Quick Toggle Pills -->
+          <div class="flex items-center gap-1.5 pointer-events-auto">
+            <button id="btn-gps-mode" onclick="toggleGpsMode()" class="glass-panel px-2.5 py-1.5 rounded-xl text-[11px] font-semibold hover:bg-sky-500/20 transition">
+              SIM
+            </button>
+            <button id="btn-pitch" onclick="togglePitch()" class="glass-panel px-2.5 py-1.5 rounded-xl text-[11px] font-semibold hover:bg-sky-500/20 transition">
+              3D
+            </button>
+            <button onclick="recenterMap()" class="glass-panel p-1.5 rounded-xl hover:bg-sky-500/20 transition" title="Mərkəzə gətir">
+              <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v3m0 14v3m10-10h-3M5 12H2m15 0a5 5 0 11-10 0 5 5 0 0110 0z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Fixed Car Marker in lower-center of the map -->
+        <div id="car-marker" class="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none z-10 flex flex-col items-center" style="top:74%">
+          <div class="w-10 h-10 rounded-full bg-sky-500/25 border border-sky-400/50 flex items-center justify-center shadow-[0_0_24px_rgba(56,189,248,0.55)]">
+            <svg class="w-5 h-5 text-white drop-shadow" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Subtle offline / tile fallback badge -->
+        <div id="map-status-toast" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full text-[10px] font-medium bg-amber-500/20 text-amber-300 border border-amber-400/30 z-10">
+          Xəritə yüklənmir (internet yoxdur?)
+        </div>
+      </section>
+
+      <!-- =========================================
+           ZONE 3 (27%): BLUETOOTH MUSIC PLAYER
+           ========================================= -->
+      <section class="glass-panel rounded-3xl p-3 flex flex-col justify-between min-h-0">
+        <!-- Header -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_8px_#38bdf8]"></span>
+            <span class="text-[11px] font-semibold opacity-85 truncate">Musiqi · demo</span>
+          </div>
+          <button onclick="showToast('APK versiyasında monitorun Bluetooth Music tətbiqi açılacaq.')" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-500/15 text-sky-400 border border-sky-400/25 hover:bg-sky-500/25 transition shrink-0">
+            BT Tətbiqi
+          </button>
+        </div>
+
+        <!-- Album Art Spinning Disc + Track Info -->
+        <div class="flex flex-col items-center justify-center text-center my-auto py-1">
+          <div class="relative w-24 h-24 xl:w-28 xl:h-28 mb-2">
+            <div id="album-disc" class="w-full h-full rounded-full disc-spin flex items-center justify-center shadow-2xl border-4 border-white/10"
+              style="background: conic-gradient(from 0deg, #0ea5e9, #6366f1, #ec4899, #0f172a, #0ea5e9);">
+              <div class="w-8 h-8 rounded-full bg-slate-950 border-2 border-white/30 flex items-center justify-center">
+                <div class="w-2 h-2 rounded-full bg-white/80"></div>
+              </div>
+            </div>
+            <!-- Mini Equalizer badge -->
+            <div id="eq-visual" class="eq-active absolute -bottom-1 -right-1 glass-panel px-2 py-1 rounded-xl flex items-end gap-1 h-6">
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+            </div>
+          </div>
+
+          <h3 id="track-title" class="text-sm font-bold leading-snug truncate w-full px-1">Gecə Sürüşü</h3>
+          <p id="track-artist" class="text-xs opacity-65 truncate w-full">Bakı Synth · Bluetooth Audio</p>
+        </div>
+
+        <!-- Progress bar + Controls + Volume -->
+        <div class="flex flex-col gap-2">
+          <!-- Progress -->
+          <div>
+            <div id="progress-container" onclick="seekTrack(event)" class="w-full h-1.5 rounded-full bg-white/15 cursor-pointer overflow-hidden">
+              <div id="progress-fill" class="h-full bg-sky-400 rounded-full transition-all duration-300" style="width: 32%;"></div>
+            </div>
+            <div class="flex justify-between text-[10px] opacity-60 mt-1 tabular-nums">
+              <span id="time-elapsed">1:08</span>
+              <span id="time-total">3:34</span>
+            </div>
+          </div>
+
+          <!-- Play / Prev / Next -->
+          <div class="flex items-center justify-center gap-3">
+            <button onclick="prevTrack()" class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 transition flex items-center justify-center" title="Əvvəlki">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+            </button>
+            <button id="btn-play" onclick="togglePlay()" class="w-12 h-12 rounded-full bg-sky-500 text-white shadow-[0_0_20px_rgba(56,189,248,0.45)] hover:bg-sky-400 active:scale-95 transition flex items-center justify-center" title="Oxut / Dayandır">
+              <svg id="icon-play" class="w-6 h-6 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              <svg id="icon-pause" class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+            </button>
+            <button onclick="nextTrack()" class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 transition flex items-center justify-center" title="Növbəti">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+            </button>
+          </div>
+
+          <!-- Volume Slider -->
+          <div class="flex items-center gap-2 px-1">
+            <svg class="w-4 h-4 opacity-70 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07"/>
+            </svg>
+            <input id="volume-slider" type="range" min="0" max="100" value="72" class="car-slider w-full" oninput="updateVolume(this.value)" />
+            <span id="volume-label" class="text-[10px] opacity-70 w-7 text-right tabular-nums">72%</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- =========================================
+         BOTTOM FIXED QUICK ACCESS BAR
+         ========================================= -->
+    <footer class="px-2.5 pb-2.5 pt-1 shrink-0">
+      <nav class="glass-panel rounded-2xl px-2 py-1.5 flex items-center justify-around gap-1"><button onclick="appBtn('Radio')" class="flex-1 flex flex-col items-center justify-center gap-0.5 py-2 rounded-xl hover:bg-white/10 active:scale-95 transition text-sm font-semibold"><span class="text-2xl leading-none">📻</span><span>Radio</span></button><button onclick="appBtn('Musiqi')" class="flex-1 flex flex-col items-center justify-center gap-0.5 py-2 rounded-xl hover:bg-white/10 active:scale-95 transition text-sm font-semibold"><span class="text-2xl leading-none">🎵</span><span>Musiqi</span></button><button onclick="appBtn('Bluetooth')" class="flex-1 flex flex-col items-center justify-center gap-0.5 py-2 rounded-xl hover:bg-white/10 active:scale-95 transition text-sm font-semibold"><span class="text-2xl leading-none">🔵</span><span>Bluetooth</span></button><button onclick="appBtn('Zəng')" class="flex-1 flex flex-col items-center justify-center gap-0.5 py-2 rounded-xl hover:bg-white/10 active:scale-95 transition text-sm font-semibold"><span class="text-2xl leading-none">📞</span><span>Zəng</span></button><button onclick="openSettings()" class="flex-1 flex flex-col items-center justify-center gap-0.5 py-2 rounded-xl hover:bg-white/10 active:scale-95 transition text-sm font-semibold"><span class="text-2xl leading-none">⚙️</span><span>Ayarlar</span></button></nav>
+    </footer>
+  </div>
+
+  <!-- =========================================
+       SETTINGS MODAL (Control Center)
+       ========================================= -->
+  <div id="settings-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl w-full max-w-md p-5 flex flex-col gap-4 border border-white/15">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-bold">Sistem Ayarları</h2>
+        <button onclick="closeSettings()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm font-bold">✕</button>
+      </div>
+
+      <!-- Performance Mode (Liquid Glass vs Fast) -->
+      <div class="flex flex-col gap-1.5">
+        <label class="text-xs font-semibold opacity-75">Performans və Görünüş Rejimi</label>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="perf-glass" onclick="setPerformanceMode('glass')" class="py-2 rounded-xl text-xs font-semibold bg-sky-500 text-white border border-sky-400">
+            Liquid Glass
+          </button>
+          <button id="perf-fast" onclick="setPerformanceMode('fast')" class="py-2 rounded-xl text-xs font-semibold bg-white/10 border border-white/15">
+            Sadə (Sürətli)
+          </button>
+        </div>
+        <span class="text-[10px] opacity-60">Köhnə Android 9 monitorlar üçün "Sadə (Sürətli)" tövsiyə olunur.</span>
+      </div>
+
+      <!-- GPS vs Simulation -->
+      <div class="flex flex-col gap-1.5">
+        <label class="text-xs font-semibold opacity-75">Mövqe Mənbəyi</label>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="src-sim" onclick="setGpsMode(false)" class="py-2 rounded-xl text-xs font-semibold bg-sky-500 text-white border border-sky-400">
+            Simulyasiya (Bakı)
+          </button>
+          <button id="src-gps" onclick="setGpsMode(true)" class="py-2 rounded-xl text-xs font-semibold bg-white/10 border border-white/15">
+            Real GPS
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2">
+        <button onclick="toggleTheme()" class="py-2 rounded-xl text-xs font-semibold bg-white/10 border border-white/15">Rejim: <span id="theme-label">Gecə</span></button>
+        <button id="auto-label" onclick="toggleAutoTheme()" class="py-2 rounded-xl text-xs font-semibold bg-white/10 border border-white/15">Avto: aç</button>
+        <button onclick="toggleFullscreen()" class="py-2 rounded-xl text-xs font-semibold bg-white/10 border border-white/15">Tam ekran</button>
+      </div>
+      <!-- Simulation Speed Slider -->
+      <div class="flex flex-col gap-1.5">
+        <div class="flex justify-between text-xs font-semibold">
+          <span class="opacity-75">Simulyasiya sürəti</span>
+          <span id="settings-speed-val" class="text-sky-400 tabular-nums">65 km/saat</span>
+        </div>
+        <input id="settings-speed-slider" type="range" min="0" max="140" value="65" class="car-slider w-full" oninput="setSimSpeed(this.value)" />
+      </div>
+
+      <!-- Brightness Slider -->
+      <div class="flex flex-col gap-1.5">
+        <div class="flex justify-between text-xs font-semibold">
+          <span class="opacity-75">Ekran parlaqlığı</span>
+          <span id="settings-bright-val" class="text-amber-400 tabular-nums">100%</span>
+        </div>
+        <input id="settings-bright-slider" type="range" min="45" max="100" value="100" class="car-slider w-full" oninput="setBrightness(this.value)" />
+      </div>
+    </div>
+  </div>
+
+  <div id="dim-layer" class="fixed inset-0 bg-black pointer-events-none" style="opacity:0;z-index:60"></div>
+  <!-- Non-blocking Toast Message Box (No alert()) -->
+  <div id="toast-box" class="hidden fixed top-14 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-2xl text-xs font-semibold bg-slate-900/95 text-white border border-white/15 shadow-2xl">
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. STATE & CONFIG
+    // =========================================================
+    const state = {
+      isDark: true,
+      fastMode: false,
+      useRealGps: false,
+      simSpeed: 65,
+      speed: 65,
+      heading: 315,
+      tripKm: 0,
+      pitch3D: true,
+      curvature: 0,
+      roadOffset: 0,
+      lat: 40.4485,
+      lng: 49.7570,
+      routeProgress: 0,
+      isPlaying: true,
+      trackIndex: 0,
+      trackElapsed: 68,
+      volume: 72,
+      autoTheme: true, follow: true, brightness: 100, camZoom: 16.5,
+      gpsTarget: null, lastFix: null, gpsSpeed: 0, gpsHeading: null, gpsInit: false
+    };
+
+    const tracks = [
+      { title: 'Gecə Sürüşü', artist: 'Bakı Synth · Bluetooth Audio', duration: 214, colors: 'conic-gradient(from 0deg, #0ea5e9, #6366f1, #ec4899, #0f172a, #0ea5e9)' },
+      { title: 'Xəzər Sahili', artist: 'Caspian Drive · Phone BT', duration: 198, colors: 'conic-gradient(from 90deg, #10b981, #06b6d4, #3b82f6, #0f172a, #10b981)' },
+      { title: 'İpək Yolu 2026', artist: 'Azərbaycan Chill · BT Audio', duration: 245, colors: 'conic-gradient(from 180deg, #f59e0b, #ef4444, #8b5cf6, #0f172a, #f59e0b)' }
+    ];
+
+    // Baku - Khirdalan realistic loop waypoints [lng, lat, streetName, nextTurn, limit]
+    const routePoints = [
+      { lng: 49.7662, lat: 40.4368, street: 'Bakı–Sumqayıt şosesi', turn: 'Xırdalan dairəsi · 600 m', limit: 90 },
+      { lng: 49.7580, lat: 40.4445, street: 'Bakı–Sumqayıt şosesi', turn: 'Heydər Əliyev pr. · 350 m', limit: 80 },
+      { lng: 49.7492, lat: 40.4518, street: 'Xırdalan · H. Əliyev pr.', turn: 'Mərkəzə düz · 420 m', limit: 60 },
+      { lng: 49.7415, lat: 40.4552, street: 'Xırdalan · M. Ə. Rəsulzadə', turn: 'Sağa dönüş · 220 m', limit: 60 },
+      { lng: 49.7448, lat: 40.4608, street: 'Masazır yolu', turn: 'Dairəvi yol · 500 m', limit: 60 },
+      { lng: 49.7555, lat: 40.4582, street: 'Bakı–Sumqayıt şosesi (geri)', turn: 'Düz davam edin · 800 m', limit: 80 },
+      { lng: 49.7640, lat: 40.4480, street: 'Bakı–Sumqayıt şosesi', turn: 'Dairəyə daxil olun · 300 m', limit: 90 }
+    ];
+
+    const speedSteps = [0, 45, 65, 110];
+    let speedStepIdx = 2;
+    let map = null;
+    let gpsWatchId = null;
+    let toastTimer = null;
+    let camInterval = 66, lastCam = 0, lastRoad = 0, perfStart = 0, perfFrames = 0, perfChecked = false, wakeLock = null;
+
+    // =========================================================
+    // 2. HELPERS
+    // =========================================================
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 2600);
+    }
+
+    function headingToAz(deg) {
+      const dirs = ['Şm', 'Şm-Ş', 'Ş', 'C-Ş', 'C', 'C-Q', 'Q', 'Şm-Q'];
+      const idx = Math.round(((deg % 360) + 360) % 360 / 45) % 8;
+      return dirs[idx];
+    }
+
+    function calcBearing(lat1, lng1, lat2, lng2) {
+      const toRad = d => d * Math.PI / 180;
+      const toDeg = r => r * 180 / Math.PI;
+      const y = Math.sin(toRad(lng2 - lng1)) * Math.cos(toRad(lat2));
+      const x = Math.cos(toRad(lat1)) * Math.sin(toRad(lat2)) -
+                Math.sin(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.cos(toRad(lng2 - lng1));
+      return (toDeg(Math.atan2(y, x)) + 360) % 360;
+    }
+
+    if (!CanvasRenderingContext2D.prototype.roundRect) {
+      CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+        r = Math.min(r || 0, w / 2, h / 2);
+        this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r);
+        this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath();
+      };
+    }
+    function haversineKm(a, b, c, d) {
+      const R = 6371, r = Math.PI / 180, dLa = (c - a) * r, dLo = (d - b) * r;
+      const x = Math.sin(dLa / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin(dLo / 2) ** 2;
+      return 2 * R * Math.asin(Math.sqrt(x));
+    }
+    function angDiff(t, c) { return ((t - c + 540) % 360) - 180; }
+    const _el = {}, _tx = {};
+    function setText(id, v) {
+      if (_tx[id] === v) return;
+      _tx[id] = v;
+      (_el[id] || (_el[id] = document.getElementById(id))).textContent = v;
+    }
+    function appBtn(name) { showToast(name + ' — APK versiyasında monitorun öz tətbiqi açılacaq'); }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    // =========================================================
+    // 3. CLOCK
+    // =========================================================
+    const AZ_DAYS = ['Bazar', 'Bazar ertəsi', 'Çərşənbə axşamı', 'Çərşənbə', 'Cümə axşamı', 'Cümə', 'Şənbə'];
+    const AZ_MON = ['Yan', 'Fev', 'Mar', 'Apr', 'May', 'İyn', 'İyl', 'Avq', 'Sen', 'Okt', 'Noy', 'Dek'];
+    function updateClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      setText('status-clock', hh + ':' + mm);
+      setText('status-date', now.getDate() + ' ' + AZ_MON[now.getMonth()] + ', ' + AZ_DAYS[now.getDay()]);
+      if (state.autoTheme) applyTheme(!(now.getHours() >= 7 && now.getHours() < 18));
+    }
+    updateClock();
+    setInterval(updateClock, 15000);
+
+    function loadTemp() {
+      fetch('https://api.open-meteo.com/v1/forecast?latitude=' + state.lat + '&longitude=' + state.lng + '&current=temperature_2m')
+        .then(r => r.json())
+        .then(j => {
+          const t = j && j.current && j.current.temperature_2m;
+          if (typeof t === 'number') setText('temp-value', Math.round(t) + '°C');
+        }).catch(() => {});
+    }
+    function updNet() {
+      const sv = document.querySelector('#net-icon svg');
+      if (!sv) return;
+      sv.classList.toggle('text-emerald-400', navigator.onLine);
+      sv.classList.toggle('text-red-400', !navigator.onLine);
+    }
+    async function keepAwake() {
+      try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
+    }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) keepAwake(); });
+
+    // =========================================================
+    // 4. MAPLIBRE 3D MAP INITIALIZATION
+    // =========================================================
+    function initMap() {
+      try {
+        map = new maplibregl.Map({
+          container: 'map',
+          style: styleUrl(),
+          center: [state.lng, state.lat],
+          zoom: 16.2,
+          pitch: 58,
+          bearing: state.heading,
+          attributionControl: false,
+          antialias: true
+        });
+
+        map.on('error', () => {
+          document.getElementById('map-status-toast').classList.remove('hidden');
+        });
+
+        map.on('idle', () => {
+          document.getElementById('map-status-toast').classList.add('hidden');
+        });
+        map.once('idle', () => { perfStart = performance.now(); });
+        map.on('style.load', toggle3D);
+        map.on('dragstart', () => { state.follow = false; });
+      } catch (e) {
+        document.getElementById('map-status-toast').classList.remove('hidden');
+      }
+    }
+
+    function styleUrl() {
+      return state.isDark ? 'https://tiles.openfreemap.org/styles/dark' : 'https://tiles.openfreemap.org/styles/liberty';
+    }
+    function toggle3D() {
+      if (!map) return;
+      try {
+        if (state.fastMode) {
+          if (map.getLayer('b3d')) map.removeLayer('b3d');
+          return;
+        }
+        if (map.getLayer('b3d') || !map.getSource('openmaptiles')) return;
+        map.addLayer({
+          id: 'b3d', source: 'openmaptiles', 'source-layer': 'building', type: 'fill-extrusion', minzoom: 14,
+          paint: {
+            'fill-extrusion-color': state.isDark ? '#2b3548' : '#cbd5e1',
+            'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 6],
+            'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
+            'fill-extrusion-opacity': 0.85
+          }
+        });
+      } catch (e) {}
+    }
+    function updateCamera(force, now) {
+      if (!map || !state.follow) return;
+      now = now || performance.now();
+      if (!force && now - lastCam < camInterval) return;
+      lastCam = now;
+      const h = document.getElementById('map').clientHeight || 300;
+      const z = 17.2 - Math.min(state.speed, 120) / 120 * 1.7;
+      state.camZoom += (z - state.camZoom) * (force ? 1 : 0.08);
+      map.jumpTo({
+        center: [state.lng, state.lat], bearing: state.heading, zoom: state.camZoom,
+        pitch: state.pitch3D ? 58 : 0, padding: { top: Math.round(h * 0.48) }
+      });
+    }
+    function recenterMap() { state.follow = true; updateCamera(true); }
+    function togglePitch() {
+      state.pitch3D = !state.pitch3D;
+      document.getElementById('btn-pitch').textContent = state.pitch3D ? '3D' : '2D';
+      updateCamera(true);
+    }
+
+    // =========================================================
+    // 5. GPS & SIMULATION ENGINE
+    // =========================================================
+    function toggleGpsMode() {
+      setGpsMode(!state.useRealGps);
+    }
+
+    function onFix(pos) {
+      const c = pos.coords, t = pos.timestamp;
+      const p = { lat: c.latitude, lng: c.longitude, t: t };
+      const prev = state.lastFix;
+      let spd = (c.speed !== null && c.speed >= 0) ? c.speed * 3.6 : null;
+      const hasHd = c.heading !== null && !isNaN(c.heading);
+      if (prev && (c.accuracy || 0) < 60) {
+        const d = haversineKm(prev.lat, prev.lng, p.lat, p.lng), dtS = (t - prev.t) / 1000;
+        if (dtS > 0 && spd === null) spd = d / dtS * 3600;
+        if (d > 0.002) {
+          state.tripKm += d;
+          if (!hasHd) state.gpsHeading = calcBearing(prev.lat, prev.lng, p.lat, p.lng);
+        }
+      }
+      if (hasHd) state.gpsHeading = c.heading;
+      if (spd !== null) state.gpsSpeed = spd < 3 ? 0 : spd;
+      state.gpsTarget = p; state.lastFix = p;
+      if (!state.gpsInit) { state.lat = p.lat; state.lng = p.lng; state.gpsInit = true; loadTemp(); }
+    }
+
+    function setGpsMode(enableReal) {
+      state.useRealGps = enableReal;
+      if (gpsWatchId !== null && navigator.geolocation) { navigator.geolocation.clearWatch(gpsWatchId); gpsWatchId = null; }
+      const on = 'py-2 rounded-xl text-xs font-semibold bg-sky-500 text-white border border-sky-400';
+      const off = 'py-2 rounded-xl text-xs font-semibold bg-white/10 border border-white/15';
+      document.getElementById('btn-gps-mode').textContent = enableReal ? 'GPS' : 'SIM';
+      document.getElementById('mode-indicator').textContent = enableReal ? 'Real GPS' : 'Simulyasiya · Bakı–Xırdalan';
+      document.getElementById('src-gps').className = enableReal ? on : off;
+      document.getElementById('src-sim').className = enableReal ? off : on;
+      if (!enableReal) return;
+      if (!navigator.geolocation) { showToast('Bu cihaz GPS dəstəkləmir'); setGpsMode(false); return; }
+      state.gpsInit = false; state.lastFix = null; state.gpsTarget = null; state.gpsSpeed = 0; state.gpsHeading = null;
+      setText('street-name', 'Real GPS'); setText('next-turn-dist', 'Siqnal gözlənilir…'); setText('speed-limit', '–');
+      gpsWatchId = navigator.geolocation.watchPosition(onFix, err => {
+        if (err && err.code === 3) return;
+        showToast('GPS siqnalı alınmadı. Simulyasiyaya qaytarılır.');
+        setGpsMode(false);
+      }, { enableHighAccuracy: true, maximumAge: 1000, timeout: 10000 });
+      showToast('Real GPS aktivləşdirildi');
+    }
+
+    function setSimSpeed(val) {
+      state.simSpeed = Number(val);
+      if (!state.useRealGps) state.speed = state.simSpeed;
+      document.getElementById('settings-speed-val').textContent = `${val} km/saat`;
+      document.getElementById('settings-speed-slider').value = val;
+    }
+
+    function cycleSimSpeed() {
+      speedStepIdx = (speedStepIdx + 1) % speedSteps.length;
+      const next = speedSteps[speedStepIdx];
+      setSimSpeed(next);
+      showToast(`Simulyasiya sürəti: ${next} km/saat`);
+    }
+
+    // =========================================================
+    // 6. 3D PERSPECTIVE ROAD CANVAS (NO FAKE TRAFFIC CARS)
+    // =========================================================
+    const roadCanvas = document.getElementById('road-canvas');
+    const ctx = roadCanvas.getContext('2d');
+
+    function resizeRoadCanvas() {
+      const rect = roadCanvas.parentElement.getBoundingClientRect();
+      roadCanvas.width = Math.max(10, Math.floor(rect.width * window.devicePixelRatio));
+      roadCanvas.height = Math.max(10, Math.floor(rect.height * window.devicePixelRatio));
+      ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+    }
+
+    function drawRoad() {
+      const w = roadCanvas.clientWidth;
+      const h = roadCanvas.clientHeight;
+      if (w === 0 || h === 0) return;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Sky / Horizon gradient
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+      if (state.isDark) {
+        bgGrad.addColorStop(0, '#070b14');
+        bgGrad.addColorStop(0.45, '#111827');
+        bgGrad.addColorStop(1, '#090d16');
+      } else {
+        bgGrad.addColorStop(0, '#cbd5e1');
+        bgGrad.addColorStop(0.45, '#e2e8f0');
+        bgGrad.addColorStop(1, '#94a3b8');
+      }
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      const horizonY = h * 0.24;
+      const centerX = w / 2;
+      const curveShift = state.curvature * 55;
+      const roadTopW = w * 0.14;
+      const roadBotW = w * 0.92;
+
+      // Subtle horizon glow
+      const glow = ctx.createRadialGradient(centerX + curveShift * 0.4, horizonY, 2, centerX + curveShift * 0.4, horizonY, w * 0.45);
+      glow.addColorStop(0, state.isDark ? 'rgba(56, 189, 248, 0.22)' : 'rgba(2, 132, 199, 0.20)');
+      glow.addColorStop(1, 'transparent');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, w, h);
+
+      // Asphalt surface
+      ctx.beginPath();
+      ctx.moveTo(centerX - roadTopW / 2 + curveShift, horizonY);
+      ctx.lineTo(centerX + roadTopW / 2 + curveShift, horizonY);
+      ctx.quadraticCurveTo(centerX + roadBotW * 0.35 + curveShift * 0.3, h * 0.62, centerX + roadBotW / 2, h);
+      ctx.lineTo(centerX - roadBotW / 2, h);
+      ctx.quadraticCurveTo(centerX - roadBotW * 0.35 + curveShift * 0.3, h * 0.62, centerX - roadTopW / 2 + curveShift, horizonY);
+      ctx.closePath();
+
+      const roadGrad = ctx.createLinearGradient(0, horizonY, 0, h);
+      roadGrad.addColorStop(0, state.isDark ? '#1e293b' : '#64748b');
+      roadGrad.addColorStop(1, state.isDark ? '#0f172a' : '#334155');
+      ctx.fillStyle = roadGrad;
+      ctx.fill();
+
+      // Road edge glow lines
+      ctx.strokeStyle = state.isDark ? 'rgba(56, 189, 248, 0.55)' : 'rgba(255, 255, 255, 0.8)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(centerX - roadTopW / 2 + curveShift, horizonY);
+      ctx.quadraticCurveTo(centerX - roadBotW * 0.35 + curveShift * 0.3, h * 0.62, centerX - roadBotW / 2, h);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(centerX + roadTopW / 2 + curveShift, horizonY);
+      ctx.quadraticCurveTo(centerX + roadBotW * 0.35 + curveShift * 0.3, h * 0.62, centerX + roadBotW / 2, h);
+      ctx.stroke();
+
+      // Animated dashed lane markings
+      const numDashes = 10;
+      for (let i = 0; i < numDashes; i++) {
+        let t = ((i / numDashes) + state.roadOffset) % 1;
+        const p1 = t * t; // perspective ease
+        const p2 = Math.min(1, p1 + 0.08 * (0.4 + t));
+
+        const y1 = horizonY + (h - horizonY) * p1;
+        const y2 = horizonY + (h - horizonY) * p2;
+
+        const c1 = curveShift * Math.pow(1 - p1, 1.4);
+        const c2 = curveShift * Math.pow(1 - p2, 1.4);
+
+        const w1 = (roadTopW + (roadBotW - roadTopW) * p1) * 0.16;
+        const w2 = (roadTopW + (roadBotW - roadTopW) * p2) * 0.16;
+
+        ctx.strokeStyle = state.isDark ? `rgba(255, 255, 255, ${0.15 + p1 * 0.65})` : `rgba(255, 255, 255, ${0.3 + p1 * 0.65})`;
+        ctx.lineWidth = 1 + p1 * 2.5;
+
+        // Left lane divider
+        ctx.beginPath();
+        ctx.moveTo(centerX + c1 - w1, y1);
+        ctx.lineTo(centerX + c2 - w2, y2);
+        ctx.stroke();
+
+        // Right lane divider
+        ctx.beginPath();
+        ctx.moveTo(centerX + c1 + w1, y1);
+        ctx.lineTo(centerX + c2 + w2, y2);
+        ctx.stroke();
+      }
+
+      // Clean vector rear/top-down car silhouette
+      const carW = Math.min(54, w * 0.25);
+      const carH = carW * 1.45;
+      const carX = centerX - carW / 2;
+      const carY = h - carH - 12;
+
+      // Ground shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.45)';
+      ctx.beginPath();
+      ctx.ellipse(centerX, carY + carH - 4, carW * 0.62, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Car body
+      ctx.fillStyle = '#e2e8f0';
+      ctx.beginPath();
+      ctx.roundRect(carX, carY, carW, carH, 12);
+      ctx.fill();
+
+      // Roof & Windshield
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.roundRect(carX + carW * 0.13, carY + carH * 0.22, carW * 0.74, carH * 0.48, 8);
+      ctx.fill();
+
+      // Taillight glow bar (Porsche / Tesla inspired)
+      ctx.fillStyle = '#ef4444';
+      ctx.shadowColor = '#ef4444';
+      ctx.shadowBlur = state.fastMode ? 0 : 10;
+      ctx.fillRect(carX + 4, carY + carH - 9, carW - 8, 4);
+      ctx.shadowBlur = 0;
+    }
+
+    // =========================================================
+    // 7. MAIN ANIMATION LOOP
+    // =========================================================
+    let lastTime = performance.now();
+
+    function animate(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      if (!state.useRealGps) {
+        state.speed = state.simSpeed;
+        if (state.speed > 0) {
+          // Advance along Bakı–Xırdalan loop
+          const si = Math.floor(state.routeProgress) % routePoints.length, sj = (si + 1) % routePoints.length;
+          const segKm = Math.max(0.05, haversineKm(routePoints[si].lat, routePoints[si].lng, routePoints[sj].lat, routePoints[sj].lng));
+          const step = (state.speed / 3600) * dt / segKm;
+          state.routeProgress = (state.routeProgress + step) % routePoints.length;
+
+          const idx = Math.floor(state.routeProgress);
+          const nextIdx = (idx + 1) % routePoints.length;
+          const frac = state.routeProgress - idx;
+
+          const pA = routePoints[idx];
+          const pB = routePoints[nextIdx];
+
+          state.lat = pA.lat + (pB.lat - pA.lat) * frac;
+          state.lng = pA.lng + (pB.lng - pA.lng) * frac;
+
+          const targetBearing = calcBearing(pA.lat, pA.lng, pB.lat, pB.lng);
+          let diff = ((targetBearing - state.heading + 540) % 360) - 180;
+          state.heading = (state.heading + diff * dt * 2.2 + 360) % 360;
+          state.curvature = Math.max(-1, Math.min(1, diff / 35));
+
+          state.tripKm += (state.speed / 3600) * dt;
+
+          setText('street-name', pA.street);
+          setText('next-turn-dist', pA.turn);
+          setText('speed-limit', pA.limit);
+        } else {
+          state.curvature *= 0.92;
+        }
+      } else {
+        const tg = state.gpsTarget;
+        if (tg) {
+          const k = Math.min(1, dt * 5);
+          state.lat += (tg.lat - state.lat) * k;
+          state.lng += (tg.lng - state.lng) * k;
+        }
+        state.speed += (state.gpsSpeed - state.speed) * Math.min(1, dt * 4);
+        if (state.speed < 0.5) state.speed = 0;
+        if (state.gpsHeading !== null && state.speed > 3) {
+          const diff = angDiff(state.gpsHeading, state.heading);
+          state.heading = (state.heading + diff * Math.min(1, dt * 2.5) + 360) % 360;
+          state.curvature = Math.max(-1, Math.min(1, diff / 35));
+        } else {
+          state.curvature *= 0.92;
+        }
+      }
+
+      // Advance road dashes proportionally to speed
+      state.roadOffset = (state.roadOffset + (state.speed * 0.011) * dt) % 1;
+
+      // Update Driving HUD
+      setText('speed-value', String(Math.round(state.speed)));
+      setText('heading-value', Math.round(state.heading) + '° ' + headingToAz(state.heading));
+      setText('trip-distance', state.tripKm.toFixed(1) + ' km');
+      setText('gear-badge', state.speed === 0 ? 'P' : 'D');
+
+      updateCamera(false, now);
+      if (now - lastRoad > 33) { lastRoad = now; drawRoad(); }
+
+      if (perfStart && !perfChecked) {
+        perfFrames++;
+        if (now - perfStart > 4000) {
+          perfChecked = true;
+          if (perfFrames * 1000 / (now - perfStart) < 22 && !state.fastMode) {
+            setPerformanceMode('fast');
+            showToast('Zəif cihaz aşkarlandı: Sadə rejim avtomatik seçildi');
+          }
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    // =========================================================
+    // 8. BLUETOOTH MUSIC CONTROLS
+    // =========================================================
+    function loadTrack(idx) {
+      const t = tracks[idx];
+      document.getElementById('track-title').textContent = t.title;
+      document.getElementById('track-artist').textContent = t.artist;
+      document.getElementById('time-total').textContent = formatTime(t.duration);
+      document.getElementById('album-disc').style.background = t.colors;
+      state.trackElapsed = 0;
+      updateTrackProgressUI();
+    }
+
+    function updateTrackProgressUI() {
+      const t = tracks[state.trackIndex];
+      const pct = Math.min(100, (state.trackElapsed / t.duration) * 100);
+      document.getElementById('progress-fill').style.width = `${pct}%`;
+      document.getElementById('time-elapsed').textContent = formatTime(state.trackElapsed);
+    }
+
+    function togglePlay() {
+      state.isPlaying = !state.isPlaying;
+      document.getElementById('icon-play').classList.toggle('hidden', state.isPlaying);
+      document.getElementById('icon-pause').classList.toggle('hidden', !state.isPlaying);
+      document.getElementById('album-disc').classList.toggle('disc-paused', !state.isPlaying);
+      document.getElementById('eq-visual').classList.toggle('eq-active', state.isPlaying);
+    }
+
+    function nextTrack() {
+      state.trackIndex = (state.trackIndex + 1) % tracks.length;
+      loadTrack(state.trackIndex);
+    }
+
+    function prevTrack() {
+      state.trackIndex = (state.trackIndex - 1 + tracks.length) % tracks.length;
+      loadTrack(state.trackIndex);
+    }
+
+    function seekTrack(e) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      state.trackElapsed = ratio * tracks[state.trackIndex].duration;
+      updateTrackProgressUI();
+    }
+
+    function updateVolume(val) {
+      state.volume = Number(val);
+      document.getElementById('volume-label').textContent = `${val}%`;
+    }
+
+    setInterval(() => {
+      if (state.isPlaying) {
+        state.trackElapsed += 1;
+        if (state.trackElapsed >= tracks[state.trackIndex].duration) {
+          nextTrack();
+        } else {
+          updateTrackProgressUI();
+        }
+      }
+    }, 1000);
+
+    // =========================================================
+    // 9. THEME, FULLSCREEN & SETTINGS
+    // =========================================================
+    function applyTheme(dark, force) {
+      if (!force && state.isDark === dark) return;
+      state.isDark = dark;
+      document.documentElement.classList.toggle('light', !dark);
+      document.documentElement.classList.toggle('dark', dark);
+      setText('theme-label', dark ? 'Gecə' : 'Gündüz');
+      if (map) map.setStyle(styleUrl());
+    }
+    function updateAutoLabel() { setText('auto-label', state.autoTheme ? 'Avto: aç' : 'Avto: bağlı'); }
+    function toggleTheme() { state.autoTheme = false; applyTheme(!state.isDark); updateAutoLabel(); saveSettings(); }
+    function toggleAutoTheme() {
+      state.autoTheme = !state.autoTheme;
+      if (state.autoTheme) updateClock();
+      updateAutoLabel(); saveSettings();
+    }
+    function saveSettings() {
+      try {
+        localStorage.setItem('carOS', JSON.stringify({ fast: state.fastMode, dark: state.isDark, auto: state.autoTheme, bright: state.brightness }));
+      } catch (e) {}
+    }
+    function loadSettings() {
+      let o = null;
+      try { o = JSON.parse(localStorage.getItem('carOS')); } catch (e) {}
+      if (!o) return false;
+      if (typeof o.auto === 'boolean') state.autoTheme = o.auto;
+      if (!state.autoTheme && typeof o.dark === 'boolean') applyTheme(o.dark, true);
+      if (o.bright) { document.getElementById('settings-bright-slider').value = o.bright; setBrightness(o.bright); }
+      updateAutoLabel();
+      if (typeof o.fast === 'boolean') { setPerformanceMode(o.fast ? 'fast' : 'glass', true); return true; }
+      return false;
+    }
+
+    function setPerformanceMode(mode, silent) {
+      state.fastMode = (mode === 'fast');
+      document.body.classList.toggle('fast-mode', state.fastMode);
+      camInterval = state.fastMode ? 100 : 66;
+      toggle3D(); saveSettings();
+      const bGlass = document.getElementById('perf-glass');
+      const bFast = document.getElementById('perf-fast');
+      if (state.fastMode) {
+        bFast.className = 'py-2 rounded-xl text-xs font-semibold bg-sky-500 text-white border border-sky-400';
+        bGlass.className = 'py-2 rounded-xl text-xs font-semibold bg-white/10 border border-white/15';
+        if (!silent) showToast('Sadə (Sürətli) rejim aktivləşdirildi');
+      } else {
+        bGlass.className = 'py-2 rounded-xl text-xs font-semibold bg-sky-500 text-white border border-sky-400';
+        bFast.className = 'py-2 rounded-xl text-xs font-semibold bg-white/10 border border-white/15';
+        if (!silent) showToast('Liquid Glass rejimi aktivləşdirildi');
+      }
+    }
+
+    function setBrightness(val) {
+      state.brightness = Number(val);
+      document.getElementById('dim-layer').style.opacity = (1 - state.brightness / 100).toFixed(2);
+      document.getElementById('settings-bright-val').textContent = val + '%';
+      saveSettings();
+    }
+
+    function toggleFullscreen() {
+      const el = document.documentElement;
+      if (!document.fullscreenElement) {
+        if (el.requestFullscreen) {
+          const p = el.requestFullscreen();
+          if (p && p.catch) p.catch(() => showToast('Tam ekran bu brauzerdə məhdudlaşdırılıb'));
+        } else { showToast('Tam ekran bu brauzerdə məhdudlaşdırılıb'); }
+      } else if (document.exitFullscreen) {
+        document.exitFullscreen();
+      }
+    }
+
+    function openSettings() {
+      document.getElementById('settings-modal').classList.remove('hidden');
+    }
+    function closeSettings() {
+      document.getElementById('settings-modal').classList.add('hidden');
+    }
+
+    // Close modal on backdrop tap
+    document.getElementById('settings-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'settings-modal') closeSettings();
+    });
+
+    // =========================================================
+    // 10. BOOTSTRAP
+    // =========================================================
+    window.addEventListener('resize', resizeRoadCanvas);
+    window.addEventListener('online', updNet);
+    window.addEventListener('offline', updNet);
+    window.addEventListener('load', () => {
+      if (loadSettings()) perfChecked = true;
+      resizeRoadCanvas();
+      initMap();
+      updNet(); updateAutoLabel(); keepAwake(); loadTemp();
+      setInterval(loadTemp, 900000);
+      requestAnimationFrame(animate);
+      if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      }
+    });
+  </script>
+</body>
+</html>
