@@ -235,7 +235,7 @@
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div style="display:flex;gap:6px;min-width:0"><button id="hw-home" onclick="hwTap('home')" style="flex:1;min-width:0;min-height:56px;padding:6px 12px;border-radius:14px;text-align:left;border:1px solid var(--border-panel);background:rgba(255,255,255,.06);color:var(--text-primary)"><div style="font-size:16px;font-weight:700">Ev</div><div id="hw-home-sub" style="font-size:12px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Təyin et</div></button><button onclick="hwEdit('home')" aria-label="Ev ünvanını dəyiş" style="flex:none;width:48px;min-height:56px;border-radius:14px;border:1px solid var(--border-panel);background:rgba(255,255,255,.06);color:var(--text-primary);display:flex;align-items:center;justify-content:center"><svg class="ic" style="width:18px;height:18px" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg></button></div><div style="display:flex;gap:6px;min-width:0"><button id="hw-work" onclick="hwTap('work')" style="flex:1;min-width:0;min-height:56px;padding:6px 12px;border-radius:14px;text-align:left;border:1px solid var(--border-panel);background:rgba(255,255,255,.06);color:var(--text-primary)"><div style="font-size:16px;font-weight:700">İş</div><div id="hw-work-sub" style="font-size:12px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Təyin et</div></button><button onclick="hwEdit('work')" aria-label="İş ünvanını dəyiş" style="flex:none;width:48px;min-height:56px;border-radius:14px;border:1px solid var(--border-panel);background:rgba(255,255,255,.06);color:var(--text-primary);display:flex;align-items:center;justify-content:center"><svg class="ic" style="width:18px;height:18px" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg></button></div></div>
 <div id="search-msg" style="font-size:13px;color:var(--text-secondary)"></div>
 <div id="search-results" style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px"></div>
-<div style="font-size:11px;color:var(--text-secondary)">Axtarış: Photon · Marşrut: OSRM · © OpenStreetMap iştirakçıları</div></div>
+<div style="font-size:11px;color:var(--text-secondary)">Axtarış: Photon · Xəritə: OpenFreeMap · Trafik/marşrut: Mapbox · © OpenStreetMap</div></div>
 <div id="route-bar" class="glass-panel" style="display:none;position:absolute;left:14px;right:14px;bottom:14px;z-index:20;border-radius:18px;padding:10px 14px;align-items:center;gap:12px">
 <div style="flex:1;min-width:0"><div id="rt-name" style="font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">—</div>
 <div style="font-size:13px;color:var(--text-secondary)"><span id="rt-eta">--:--</span> · <span id="rt-dur">-</span> · <span id="rt-dist">-</span></div></div>
@@ -372,6 +372,7 @@
     const speedSteps = [0, 45, 65, 110];
     let speedStepIdx = 2;
     let map = null;
+    let trafficRefreshTimer = null;
     let gpsWatchId = null;
     let toastTimer = null;
     let camInterval = 66, lastCam = 0, lastRoad = 0, perfStart = 0, perfFrames = 0, perfChecked = false, wakeLock = null;
@@ -492,8 +493,15 @@
           document.getElementById('map-status-toast').classList.add('hidden');
         });
         map.once('idle', () => { perfStart = performance.now(); });
-        map.on('style.load', () => { toggle3D(); drawRoute(); });
+        map.on('style.load', () => { toggle3D(); addTrafficLayer(); drawRoute(); });
         map.on('dragstart', () => { state.follow = false; });
+        if (!trafficRefreshTimer) {
+          trafficRefreshTimer = setInterval(() => {
+            if (map && map.isStyleLoaded() && MAPBOX_ACCESS_TOKEN && MAPBOX_ACCESS_TOKEN !== 'BURAYA_MAPBOX_PUBLIC_TOKEN') {
+              removeTrafficLayer(); addTrafficLayer();
+            }
+          }, 8 * 60 * 1000);
+        }
       } catch (e) {
         document.getElementById('map-status-toast').classList.remove('hidden');
       }
@@ -502,6 +510,52 @@
     function styleUrl() {
       return state.isDark ? 'https://tiles.openfreemap.org/styles/dark' : 'https://tiles.openfreemap.org/styles/liberty';
     }
+    // Live traffic overlay (Mapbox Traffic v1). The base map remains OpenFreeMap.
+    function removeTrafficLayer() {
+      if (!map) return;
+      try {
+        if (map.getLayer('traffic-closures')) map.removeLayer('traffic-closures');
+        if (map.getLayer('traffic-flow')) map.removeLayer('traffic-flow');
+        if (map.getSource('traffic-live')) map.removeSource('traffic-live');
+      } catch (e) {}
+    }
+    function addTrafficLayer() {
+      if (!map || !MAPBOX_ACCESS_TOKEN || MAPBOX_ACCESS_TOKEN === 'BURAYA_MAPBOX_PUBLIC_TOKEN') return;
+      try {
+        if (!map.getSource('traffic-live')) {
+          // Use Mapbox's official TileJSON endpoint so the tile format and
+          // zoom metadata are resolved by Mapbox rather than hard-coded.
+          map.addSource('traffic-live', {
+            type: 'vector',
+            url: 'https://api.mapbox.com/v4/mapbox.mapbox-traffic-v1.json?access_token=' + encodeURIComponent(MAPBOX_ACCESS_TOKEN),
+            minzoom: 5, maxzoom: 22
+          });
+        }
+        if (!map.getLayer('traffic-flow')) {
+          map.addLayer({
+            id: 'traffic-flow', type: 'line', source: 'traffic-live', 'source-layer': 'traffic',
+            minzoom: 7,
+            filter: ['any', ['has', 'congestion'], ['==', ['get', 'closed'], 'yes']],
+            layout: { 'line-cap': 'round', 'line-join': 'round' },
+            paint: {
+              'line-color': ['case', ['==', ['get', 'closed'], 'yes'], '#a855f7',
+                ['match', ['get', 'congestion'], 'low', '#22c55e', 'moderate', '#facc15', 'heavy', '#f97316', 'severe', '#ef4444', '#94a3b8']],
+              'line-width': ['interpolate', ['linear'], ['zoom'], 7, 1.2, 12, 2.4, 16, 4.2, 19, 6],
+              'line-opacity': 0.92
+            }
+          });
+        }
+        if (!map.getLayer('traffic-closures')) {
+          map.addLayer({
+            id: 'traffic-closures', type: 'line', source: 'traffic-live', 'source-layer': 'traffic',
+            filter: ['==', ['get', 'closed'], 'yes'],
+            layout: { 'line-cap': 'round', 'line-join': 'round' },
+            paint: { 'line-color': '#a855f7', 'line-width': ['interpolate', ['linear'], ['zoom'], 7, 2, 16, 6], 'line-dasharray': [1.5, 1] }
+          });
+        }
+      } catch (e) { console.warn('Traffic layer unavailable:', e); }
+    }
+
     function toggle3D() {
       if (!map) return;
       try {
@@ -989,7 +1043,9 @@
     // =========================================================
 const NAV = { route: false, active: false, coords: [], cum: [], steps: [], total: 0, dur: 0, idx: 0, dest: null, off: 0, lastT: 0, lastReroute: 0, simDist: 0, simIdx: 0 };
     const API_GEO = 'https://photon.komoot.io/api/';
-    const API_ROUTE = 'https://router.project-osrm.org/route/v1/driving/';
+    // Add a public Mapbox token here to enable live traffic tiles and traffic-aware routing.
+    const MAPBOX_ACCESS_TOKEN = 'pk.eyJ1IjoiY2FybGF1bmNoZXI0LWNvbGxhYiIsImEiOiJjbXh0MWd6ZngwMjRoMnlzOHZ1emdvMGU1In0.Gy_JoPiYugehgVRFvZkrlw';
+    const API_ROUTE_OSRM = 'https://router.project-osrm.org/route/v1/driving/';
     const MOD = { 'left': 'Sola', 'right': 'Sağa', 'slight left': 'Azca sola', 'slight right': 'Azca sağa', 'sharp left': 'Kəskin sola', 'sharp right': 'Kəskin sağa' };
     const ROT = { 'left': -90, 'right': 90, 'slight left': -45, 'slight right': 45, 'sharp left': -135, 'sharp right': 135, 'straight': 0, 'uturn': 180 };
     let searchTimer = null, searchSeq = 0;
@@ -1075,8 +1131,20 @@ const NAV = { route: false, active: false, coords: [], cum: [], steps: [], total
     function buildRoute(dest, silent) {
       if (state.useRealGps && !state.gpsInit) { showToast('GPS siqnalı gözlənilir. Bir az sonra yenidən cəhd et.'); return; }
       showToast(silent ? 'Marşrut yenilənir…' : 'Marşrut hesablanır…');
-      fetch(API_ROUTE + state.lng + ',' + state.lat + ';' + dest.lng + ',' + dest.lat + '?overview=full&geometries=geojson&steps=true')
-        .then(r => r.json()).then(j => {
+      const hasMapboxTraffic = MAPBOX_ACCESS_TOKEN && MAPBOX_ACCESS_TOKEN !== 'BURAYA_MAPBOX_PUBLIC_TOKEN';
+      const routeUrl = hasMapboxTraffic
+        ? 'https://api.mapbox.com/directions/v5/mapbox/driving-traffic/' + state.lng + ',' + state.lat + ';' + dest.lng + ',' + dest.lat + '?overview=full&geometries=geojson&steps=true&language=en&annotations=congestion&access_token=' + encodeURIComponent(MAPBOX_ACCESS_TOKEN)
+        : API_ROUTE_OSRM + state.lng + ',' + state.lat + ';' + dest.lng + ',' + dest.lat + '?overview=full&geometries=geojson&steps=true';
+      const osrmUrl = API_ROUTE_OSRM + state.lng + ',' + state.lat + ';' + dest.lng + ',' + dest.lat + '?overview=full&geometries=geojson&steps=true';
+      const routeRequest = hasMapboxTraffic
+        ? fetch(routeUrl).then(r => { if (!r.ok) throw new Error('Mapbox route ' + r.status); return r.json(); })
+            .then(j => { if (!j.routes || !j.routes.length) throw new Error('Mapbox route unavailable'); return j; })
+            .catch(() => {
+              showToast('Canlı trafik xidməti əlçatan deyil; adi marşrut hesablanır.');
+              return fetch(osrmUrl).then(r => { if (!r.ok) throw new Error('OSRM route ' + r.status); return r.json(); });
+            })
+        : fetch(osrmUrl).then(r => { if (!r.ok) throw new Error('OSRM route ' + r.status); return r.json(); });
+      routeRequest.then(j => {
           const r = j.routes && j.routes[0]; if (!r) throw new Error('no route');
           NAV.coords = r.geometry.coordinates; NAV.dur = r.duration; NAV.dest = dest;
           NAV.cum = [0];
