@@ -236,11 +236,12 @@
 <div id="search-msg" style="font-size:13px;color:var(--text-secondary)"></div>
 <div id="search-results" style="flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px"></div>
 <div style="font-size:11px;color:var(--text-secondary)">Axtarış: Photon · Marşrut: OSRM · © OpenStreetMap iştirakçıları</div></div>
-<div id="route-bar" class="glass-panel" style="display:none;position:absolute;left:14px;right:14px;bottom:14px;z-index:20;border-radius:18px;padding:10px 14px;align-items:center;gap:12px">
+<div id="route-bar" class="glass-panel" style="display:none;position:absolute;left:14px;right:14px;bottom:14px;z-index:20;border-radius:18px;padding:10px 14px;align-items:center;gap:12px;flex-wrap:wrap">
 <div style="flex:1;min-width:0"><div id="rt-name" style="font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">—</div>
 <div style="font-size:13px;color:var(--text-secondary)"><span id="rt-eta">--:--</span> · <span id="rt-dur">-</span> · <span id="rt-dist">-</span></div></div>
 <button id="rt-start" onclick="startNav()" style="height:48px;padding:0 20px;border-radius:14px;background:var(--accent);color:#fff;font-weight:700;font-size:15px;border:0">Başla</button>
-<button id="rt-cancel" onclick="stopNav()" style="height:48px;padding:0 16px;border-radius:14px;font-weight:700;font-size:15px;border:1px solid var(--border-panel);background:rgba(255,255,255,.08);color:var(--text-primary)">Ləğv et</button></div>
+<button id="rt-cancel" onclick="stopNav()" style="height:48px;padding:0 16px;border-radius:14px;font-weight:700;font-size:15px;border:1px solid var(--border-panel);background:rgba(255,255,255,.08);color:var(--text-primary)">Ləğv et</button>
+<div id="rt-open" style="flex-basis:100%;display:flex;gap:8px"><button onclick="openIn('google')" style="flex:1;height:44px;border-radius:12px;border:1px solid var(--border-panel);background:rgba(255,255,255,.08);color:var(--text-primary);font-weight:700;font-size:13px">Google Maps ↗</button><button onclick="openIn('waze')" style="flex:1;height:44px;border-radius:12px;border:1px solid var(--border-panel);background:rgba(255,255,255,.08);color:var(--text-primary);font-weight:700;font-size:13px">Waze ↗</button><button onclick="openIn('yandex')" style="flex:1;height:44px;border-radius:12px;border:1px solid var(--border-panel);background:rgba(255,255,255,.08);color:var(--text-primary);font-weight:700;font-size:13px">Yandex ↗</button></div></div>
 <div id="car-marker" style="position:absolute;left:50%;top:74%;transform:translate(-50%,-50%);z-index:10;pointer-events:none;width:48px;height:48px;border-radius:50%;background:rgba(61,117,230,.25);border:2px solid rgba(61,117,230,.7);display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2L4.5 20.3l.7.7L12 18l6.8 3 .7-.7z"/></svg></div>
 <div id="map-status-toast" class="hidden" style="position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:10;padding:4px 12px;border-radius:999px;font-size:11px;background:rgba(245,158,11,.2);color:#fcd34d;border:1px solid rgba(245,158,11,.3)">Xəritə yüklənmir (internet yoxdur?)</div>
 </section>
@@ -1100,6 +1101,17 @@ const NAV = { route: false, active: false, coords: [], cum: [], steps: [], total
           NAV.active = false; showBar(false); fitRoute();
         }).catch(() => showToast('Marşrut tapılmadı. İnternet və ya təyinat yerini yoxla.'));
     }
+    function openIn(app) {
+      const d = NAV.dest;
+      if (!d) { showToast('Əvvəl təyinat yeri seç'); return; }
+      const ll = d.lat + ',' + d.lng;
+      const u = {
+        google: 'https://www.google.com/maps/dir/?api=1&destination=' + ll + '&travelmode=driving',
+        waze: 'https://waze.com/ul?ll=' + ll + '&navigate=yes',
+        yandex: 'https://yandex.com/maps/?rtext=~' + ll + '&rtt=auto'
+      }[app];
+      window.open(u, '_blank');
+    }
     function fitRoute() {
       if (!map || !NAV.coords.length) return;
       const b = new maplibregl.LngLatBounds();
@@ -1119,6 +1131,7 @@ const NAV = { route: false, active: false, coords: [], cum: [], steps: [], total
       byId('route-bar').style.display = 'flex';
       byId('rt-start').style.display = active ? 'none' : 'block';
       byId('rt-cancel').textContent = active ? 'Dayandır' : 'Ləğv et';
+      byId('rt-open').style.display = active ? 'none' : 'flex';
       setText('rt-name', NAV.dest ? NAV.dest.name : '—'); updateBar();
     }
     function startNav() {
