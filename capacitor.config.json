@@ -1,0 +1,7 @@
+{
+  "appId": "az.caros.app",
+  "appName": "Car OS",
+  "webDir": "www",
+  "server": { "androidScheme": "https" },
+  "android": { "allowMixedContent": true }
+}
