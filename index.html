@@ -265,7 +265,7 @@
 <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px;text-align:center"><div><div id="st-km" style="font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2">0</div><div style="font-size:11px;color:var(--text-secondary);white-space:nowrap">Məsafə km</div></div><div><div id="st-time" style="font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2">0</div><div style="font-size:11px;color:var(--text-secondary);white-space:nowrap">Vaxt</div></div><div><div id="st-avg" style="font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2">0</div><div style="font-size:11px;color:var(--text-secondary);white-space:nowrap">Orta km/saat</div></div><div><div id="st-max" style="font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2">0</div><div style="font-size:11px;color:var(--text-secondary);white-space:nowrap">Maks km/saat</div></div></div>
 </div>
 <div id="flip" style="flex:1;min-height:0;position:relative;perspective:1100px"><div id="flip-inner" style="position:absolute;top:0;right:0;bottom:0;left:0;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,.7,.2,1)"><div id="face-music" style="position:absolute;top:0;right:0;bottom:0;left:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-sizing:border-box;border-radius:24px;border:1px solid rgba(255,255,255,.08);padding:14px 16px;background:linear-gradient(165deg,#6a2b2d,#2b1517);display:flex;flex-direction:column;justify-content:space-between">
-<div style="display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600;color:rgba(255,255,255,.85)"><span style="display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:50%;background:#7aa8ff"></span>Musiqi · demo</span><button onclick="flipBy(-1)" aria-label="Radio" style="height:40px;padding:0 14px;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font-size:13px;font-weight:700;border:0">Radio ›</button></div>
+<div style="display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600;color:rgba(255,255,255,.85)"><span style="display:flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:50%;background:#7aa8ff"></span>Musiqi</span><button onclick="flipBy(-1)" aria-label="Radio" style="height:40px;padding:0 14px;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font-size:13px;font-weight:700;border:0">Radio ›</button></div>
 <div style="display:flex;align-items:center;gap:14px;min-width:0">
 <div id="album-disc" style="width:80px;height:80px;border-radius:10px;flex:none;background:linear-gradient(135deg,#d65a4a,#7a1f22 55%,#2a0d0e);box-shadow:0 6px 16px rgba(0,0,0,.45)"></div>
 <div style="min-width:0"><div id="track-title" style="font-size:18px;font-weight:700;color:#fff">Gecə Sürüşü</div><div id="track-artist" style="font-size:14px;color:rgba(255,255,255,.7);margin-top:2px">Bakı Synth</div></div></div>
@@ -1450,5 +1450,38 @@ const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && windo
       }
     });
   </script>
+<script>
+// APK: telefonun Bluetooth musiqisi
+if (NATIVE) (function () {
+  const MC = window.Capacitor.registerPlugin('MediaCtl');
+  let last = {};
+  state.isPlaying = false;
+  tracks.forEach(t => { t.duration = Infinity; });
+  window.updateTrackProgressUI = function () {};
+  window.seekTrack = function () {};
+  function show(r) {
+    last = r; state.isPlaying = !!r.playing;
+    setText('track-title', !r.access ? 'İcazə lazımdır' : r.found ? (r.title || 'Bluetooth musiqi') : 'Mahnı tapılmadı');
+    setText('track-artist', !r.access ? 'Oxut düyməsinə basın' : r.found ? (r.artist || '') : 'Telefonda mahnı oxudun');
+    setText('time-elapsed', r.found && r.pos >= 0 ? formatTime(r.pos) : '--:--');
+    setText('time-total', r.dur > 0 ? formatTime(r.dur) : '--:--');
+    byId('progress-fill').style.width = (r.dur > 0 ? Math.min(100, r.pos / r.dur * 100) : 0) + '%';
+    byId('icon-play').classList.toggle('hidden', state.isPlaying);
+    byId('icon-pause').classList.toggle('hidden', !state.isPlaying);
+    byId('album-disc').classList.toggle('disc-paused', !state.isPlaying);
+    byId('eq-visual').classList.toggle('eq-active', state.isPlaying);
+  }
+  const poll = () => MC.state().then(show).catch(() => {});
+  const send = a => MC.control({ action: a }).then(() => setTimeout(poll, 300)).catch(() => showToast('Aktiv pleyer tapılmadı'));
+  window.togglePlay = function () {
+    if (!last.access) { MC.openAccess().catch(() => showToast('Monitorda icazə ekranı açılmadı')); return; }
+    if (!state.isPlaying) stopRadio();
+    send(state.isPlaying ? 'pause' : 'play');
+  };
+  window.nextTrack = () => send('next');
+  window.prevTrack = () => send('prev');
+  poll(); setInterval(poll, 1000);
+})();
+</script>
 </body>
 </html>
