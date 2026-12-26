@@ -257,7 +257,7 @@
 <section style="width:clamp(230px,33vw,336px);flex:none;display:flex;flex-direction:column;gap:12px;min-height:0">
 <div class="glass-panel" style="flex:0 0 52%;min-height:0;box-sizing:border-box;border-radius:24px;padding:14px 18px;display:flex;flex-direction:column">
 <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:14px;font-weight:600;color:var(--text-secondary)">Sürət</span>
-<div id="speed-limit" style="width:52px;height:52px;border-radius:50%;background:#fff;border:5px solid #dc2626;box-sizing:border-box;display:flex;align-items:center;justify-content:center;color:#0f172a;font-family:Orbitron,sans-serif;font-weight:900;font-size:19px">80</div></div>
+<div id="speed-limit" style="visibility:hidden;width:52px;height:52px;border-radius:50%;background:#fff;border:5px solid #dc2626;box-sizing:border-box;display:flex;align-items:center;justify-content:center;color:#0f172a;font-family:Orbitron,sans-serif;font-weight:900;font-size:19px">80</div></div>
 <div style="flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
 <div id="speed-value" style="font-family:Orbitron,sans-serif;font-weight:900;font-size:clamp(60px,20vh,120px);line-height:1;letter-spacing:2px;text-shadow:0 0 28px var(--accent-glow)">65</div>
 <div style="font-size:18px;font-weight:600;color:var(--text-secondary);letter-spacing:3px;margin-top:2px">km/saat</div></div>
@@ -281,10 +281,9 @@
 <div id="map" class="map-fallback-grid" style="position:absolute;top:0;right:0;bottom:0;left:0"></div>
 <div class="glass-panel" style="position:absolute;left:14px;top:14px;z-index:10;display:flex;align-items:center;gap:12px;padding:10px 16px 10px 10px;border-radius:18px;max-width:62%">
 <div style="width:44px;height:44px;flex:none;border-radius:12px;color:#fff;display:flex;align-items:center;justify-content:center"><svg id="turn-ic" class="ic" style="stroke-width:2.5;transition:transform .2s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 12l7-7 7 7"/></svg></div>
-<div style="min-width:0"><div id="street-name" style="font-size:16px;font-weight:700">Bakı–Sumqayıt şosesi</div><div id="next-turn-dist" style="font-size:13px;color:var(--text-secondary)">Xırdalan dairəsi · 600 m</div></div></div>
+<div style="min-width:0"><div id="street-name" style="font-size:16px;font-weight:700">GPS axtarılır</div><div id="next-turn-dist" style="font-size:13px;color:var(--text-secondary)">Məkan icazəsi verin…</div></div></div>
 <div style="position:absolute;right:14px;top:14px;z-index:10;display:flex;gap:8px">
 <button onclick="openSearch()" aria-label="Ünvan axtar" class="glass-panel" style="width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#7aa8ff"><svg class="ic" style="width:22px;height:22px" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
-<button id="btn-gps-mode" onclick="toggleGpsMode()" class="glass-panel" style="height:44px;padding:0 16px;border-radius:14px;font-size:14px;font-weight:700;color:#7aa8ff">SIM</button>
 <button id="btn-pitch" onclick="togglePitch()" class="glass-panel" style="height:44px;padding:0 16px;border-radius:14px;font-size:14px;font-weight:700">3D</button>
 <button onclick="recenterMap()" aria-label="Mərkəzə gətir" class="glass-panel" style="width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#7aa8ff"><svg class="ic" style="width:20px;height:20px" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v3m0 14v3m10-10h-3M5 12H2m15 0a5 5 0 11-10 0 5 5 0 0110 0z"/></svg></button></div>
 <div id="search-panel" class="glass-panel" style="display:none;position:absolute;top:0;right:0;bottom:0;left:0;z-index:30;border-radius:24px;padding:14px;flex-direction:column;gap:10px;background:var(--bg-panel-solid)">
@@ -297,11 +296,9 @@
 <div id="route-bar" class="glass-panel" style="display:none;position:absolute;left:10px;right:10px;bottom:10px;z-index:20;border-radius:18px;padding:10px;align-items:center;gap:7px;flex-wrap:wrap">
 <div style="flex:1;min-width:0"><div id="rt-name" style="font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">—</div>
 <div style="font-size:13px;color:var(--text-secondary)"><span id="rt-eta">--:--</span> · <span id="rt-dur">-</span> · <span id="rt-dist">-</span></div></div>
-<button id="rt-google" onclick="openExternalNav('google')" style="height:42px;padding:0 12px;border-radius:12px;background:#4285f4;color:#fff;font-weight:700;font-size:13px;border:0">Google Maps</button>
-<button id="rt-waze" onclick="openExternalNav('waze')" style="height:42px;padding:0 12px;border-radius:12px;background:#20b9e8;color:#06202a;font-weight:800;font-size:13px;border:0">Waze</button>
-<button id="rt-yandex" onclick="openExternalNav('yandex')" style="height:42px;padding:0 12px;border-radius:12px;background:#fc3f1d;color:#fff;font-weight:700;font-size:13px;border:0">Yandex</button>
-<button id="rt-start" onclick="startNav()" style="height:42px;padding:0 14px;border-radius:12px;background:var(--accent);color:#fff;font-weight:700;font-size:13px;border:0">Bizim xəritə</button>
+<button id="rt-start" onclick="startNav()" style="height:42px;padding:0 14px;border-radius:12px;background:var(--accent);color:#fff;font-weight:700;font-size:13px;border:0">Başla</button>
 <button id="rt-cancel" onclick="stopNav()" style="height:42px;padding:0 12px;border-radius:12px;font-weight:700;font-size:13px;border:1px solid var(--border-panel);background:rgba(255,255,255,.08);color:var(--text-primary)">Ləğv et</button></div>
+<button id="gps-btn" onclick="startGps()" style="display:none;position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:19;height:56px;padding:0 24px;border:0;border-radius:16px;background:var(--accent);color:#fff;font-weight:700;font-size:16px">GPS-ə qoşul</button>
 <div id="car-marker" style="position:absolute;left:50%;top:74%;transform:translate(-50%,-50%);z-index:10;pointer-events:none;width:48px;height:48px;border-radius:50%;background:rgba(61,117,230,.25);border:2px solid rgba(61,117,230,.7);display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2L4.5 20.3l.7.7L12 18l6.8 3 .7-.7z"/></svg></div>
 <div id="map-status-toast" class="hidden" style="position:absolute;bottom:12px;left:50%;transform:translateX(-50%);z-index:10;padding:4px 12px;border-radius:999px;font-size:11px;background:rgba(245,158,11,.2);color:#fcd34d;border:1px solid rgba(245,158,11,.3)">Xəritə yüklənmir (internet yoxdur?)</div>
 </section>
@@ -337,19 +334,6 @@
         <span class="text-[10px] opacity-60">Köhnə Android 9 monitorlar üçün "Sadə (Sürətli)" tövsiyə olunur.</span>
       </div>
 
-      <!-- GPS vs Simulation -->
-      <div class="flex flex-col gap-1.5">
-        <label class="text-xs font-semibold opacity-75">Mövqe Mənbəyi</label>
-        <div class="grid grid-cols-2 gap-2">
-          <button id="src-sim" onclick="setGpsMode(false)" class="py-2 rounded-xl text-xs font-semibold bg-sky-500 text-white border border-sky-400">
-            Simulyasiya (Bakı)
-          </button>
-          <button id="src-gps" onclick="setGpsMode(true)" class="py-2 rounded-xl text-xs font-semibold bg-white/10 border border-white/15">
-            Real GPS
-          </button>
-        </div>
-      </div>
-
       <div class="grid grid-cols-3 gap-2">
         <button onclick="toggleTheme()" class="py-2 rounded-xl text-xs font-semibold bg-white/10 border border-white/15">Rejim: <span id="theme-label">Gecə</span></button>
         <button id="auto-label" onclick="toggleAutoTheme()" class="py-2 rounded-xl text-xs font-semibold bg-white/10 border border-white/15">Avto: aç</button>
@@ -357,15 +341,6 @@
       </div>
       <button onclick="resetTrip()" class="w-full py-2 rounded-xl text-xs font-semibold bg-white/10 border border-white/15">Səfəri sıfırla</button>
       <button onclick="openHist()" class="w-full py-2 rounded-xl text-xs font-semibold bg-white/10 border border-white/15">Səfər tarixçəsi</button>
-      <!-- Simulation Speed Slider -->
-      <div class="flex flex-col gap-1.5">
-        <div class="flex justify-between text-xs font-semibold">
-          <span class="opacity-75">Simulyasiya sürəti</span>
-          <span id="settings-speed-val" class="text-sky-400 tabular-nums">65 km/saat</span>
-        </div>
-        <input id="settings-speed-slider" type="range" min="0" max="140" value="65" class="car-slider w-full" oninput="setSimSpeed(this.value)" />
-      </div>
-
       <!-- Brightness Slider -->
       <div class="flex flex-col gap-1.5">
         <div class="flex justify-between text-xs font-semibold">
@@ -399,8 +374,8 @@
     const state = {
       isDark: true,
       fastMode: false,
-      useRealGps: false,
-      simSpeed: 65,
+      useRealGps: true,
+      
       speed: 0,
       heading: 315,
       tripKm: 0,
@@ -490,7 +465,12 @@
     }
     function appBtn(name) {
       if (lpFired) { lpFired = false; return; }
-      if (!NATIVE) { showToast(name + ' — APK versiyasında monitorun öz tətbiqi açılacaq'); return; }
+      if (!NATIVE) {
+        if (name === 'Radio') { if (Math.abs(Math.round(rot / 180)) % 2 === 0) flipBy(1); }
+        else if (name === 'Musiqi') window.open('https://music.youtube.com', '_blank');
+        else if (name === 'Zəng') location.href = 'tel:';
+        return;
+      }
       const pkg = getMap()[name];
       if (pkg) launchPkg(pkg); else openDrawer(name);
     }
@@ -543,6 +523,11 @@
     // =========================================================
     // 4. MAPLIBRE 3D MAP INITIALIZATION
     // =========================================================
+    function setupPwaTiles() {
+      if (NATIVE) return;
+      ['Bluetooth', 'Tətbiqlər'].forEach(n => { const b = document.querySelector('button[aria-label="' + n + '"]'); if (b) b.style.display = 'none'; });
+    }
+
     function initMap() {
       try {
         map = new maplibregl.Map({
@@ -617,10 +602,6 @@
     // =========================================================
     // 5. GPS & SIMULATION ENGINE
     // =========================================================
-    function toggleGpsMode() {
-      setGpsMode(!state.useRealGps);
-    }
-
     function onFix(pos) {
       const c = pos.coords, t = pos.timestamp;
       const p = { lat: c.latitude, lng: c.longitude, t: t };
@@ -645,41 +626,33 @@
       if (!state.gpsInit) { state.lat = p.lat; state.lng = p.lng; state.gpsInit = true; loadTemp(); }
     }
 
-    function setGpsMode(enableReal) {
-      state.useRealGps = enableReal;
-      if (gpsWatchId !== null && navigator.geolocation) { navigator.geolocation.clearWatch(gpsWatchId); gpsWatchId = null; }
-      const on = 'py-2 rounded-xl text-xs font-semibold bg-sky-500 text-white border border-sky-400';
-      const off = 'py-2 rounded-xl text-xs font-semibold bg-white/10 border border-white/15';
-      document.getElementById('btn-gps-mode').textContent = enableReal ? 'GPS' : 'SIM';
-      document.getElementById('mode-indicator').textContent = enableReal ? 'Real GPS' : 'Simulyasiya · Bakı–Xırdalan';
-      document.getElementById('src-gps').className = enableReal ? on : off;
-      document.getElementById('src-sim').className = enableReal ? off : on;
-      if (!enableReal) return;
-      if (!navigator.geolocation) { showToast('Bu cihaz GPS dəstəkləmir'); setGpsMode(false); return; }
-      state.gpsInit = false; state.lastFix = null; state.gpsTarget = null; state.gpsSpeed = 0; state.gpsHeading = null;
-      setText('street-name', 'Real GPS'); setText('next-turn-dist', 'Siqnal gözlənilir…'); setText('speed-limit', '–');
-      gpsWatchId = navigator.geolocation.watchPosition(onFix, err => {
-        if (err && err.code === 3) return;
-        setSimSpeed(0);
-        showToast('GPS siqnalı yoxdur. Xəritə dayandı; hərəkət üçün Ayarlar-da sürəti artır.');
-        setGpsMode(false);
-      }, { enableHighAccuracy: true, maximumAge: 1000, timeout: 10000 });
-      showToast('Real GPS aktivləşdirildi');
+    function gpsUi(msg, showBtn) {
+      setText('next-turn-dist', msg);
+      byId('gps-btn').style.display = showBtn ? 'block' : 'none';
     }
-
-    function setSimSpeed(val) {
-      state.simSpeed = Number(val);
-      if (!state.useRealGps) state.speed = state.simSpeed;
-      document.getElementById('settings-speed-val').textContent = `${val} km/saat`;
-      document.getElementById('settings-speed-slider').value = val;
+    let lastFixAt = 0;
+    function startGps() {
+      if (!window.isSecureContext || !navigator.geolocation) { gpsUi('GPS üçün səhifə https ilə açılmalıdır', false); return; }
+      if (gpsWatchId !== null) navigator.geolocation.clearWatch(gpsWatchId);
+      lastFixAt = Date.now();
+      if (!state.gpsInit) { setText('street-name', 'GPS axtarılır'); gpsUi('Məkan icazəsi verin…', false); }
+      gpsWatchId = navigator.geolocation.watchPosition(pos => {
+        lastFixAt = Date.now();
+        const first = !state.gpsInit;
+        onFix(pos);
+        if (first) { state.follow = true; updateCamera(true); }
+        if (!NAV.active) { setText('street-name', 'GPS qoşuldu'); gpsUi('Dəqiqlik ±' + Math.round(pos.coords.accuracy) + ' m', false); }
+        else byId('gps-btn').style.display = 'none';
+      }, err => {
+        state.gpsSpeed = 0;
+        setText('street-name', 'GPS yoxdur');
+        if (err.code === 1) gpsUi('İcazə bağlıdır: brauzerdə sayt ayarları → Məkan → İcazə ver', true);
+        else gpsUi('Siqnal gözlənilir. Telefonda Məkan açıq olsun.', true);
+      }, { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
     }
-
-    function cycleSimSpeed() {
-      speedStepIdx = (speedStepIdx + 1) % speedSteps.length;
-      const next = speedSteps[speedStepIdx];
-      setSimSpeed(next);
-      showToast(`Simulyasiya sürəti: ${next} km/saat`);
-    }
+    // Siqnal donarsa və ya tətbiqə qayıdanda yenidən qoşul
+    setInterval(() => { if (!document.hidden && Date.now() - lastFixAt > 45000) startGps(); }, 15000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { startGps(); keepAwake(); } });
 
     // =========================================================
     // 6. 3D PERSPECTIVE ROAD CANVAS (NO FAKE TRAFFIC CARS)
@@ -829,41 +802,6 @@
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
 
-      if (!state.useRealGps) {
-        state.speed = state.simSpeed;
-        if (NAV.active) {
-          simAlongRoute(dt);
-        } else if (state.speed > 0) {
-          // Advance along Bakı–Xırdalan loop
-          const si = Math.floor(state.routeProgress) % routePoints.length, sj = (si + 1) % routePoints.length;
-          const segKm = Math.max(0.05, haversineKm(routePoints[si].lat, routePoints[si].lng, routePoints[sj].lat, routePoints[sj].lng));
-          const step = (state.speed / 3600) * dt / segKm;
-          state.routeProgress = (state.routeProgress + step) % routePoints.length;
-
-          const idx = Math.floor(state.routeProgress);
-          const nextIdx = (idx + 1) % routePoints.length;
-          const frac = state.routeProgress - idx;
-
-          const pA = routePoints[idx];
-          const pB = routePoints[nextIdx];
-
-          state.lat = pA.lat + (pB.lat - pA.lat) * frac;
-          state.lng = pA.lng + (pB.lng - pA.lng) * frac;
-
-          const targetBearing = calcBearing(pA.lat, pA.lng, pB.lat, pB.lng);
-          let diff = ((targetBearing - state.heading + 540) % 360) - 180;
-          state.heading = (state.heading + diff * dt * 2.2 + 360) % 360;
-          state.curvature = Math.max(-1, Math.min(1, diff / 35));
-
-          state.tripKm += (state.speed / 3600) * dt;
-
-          setText('street-name', pA.street);
-          setText('next-turn-dist', pA.turn);
-          setText('speed-limit', pA.limit);
-        } else {
-          state.curvature *= 0.92;
-        }
-      } else {
         const tg = state.gpsTarget;
         if (tg) {
           const k = Math.min(1, dt * 5);
@@ -879,7 +817,6 @@
         } else {
           state.curvature *= 0.92;
         }
-      }
 
       // Advance road dashes proportionally to speed
       state.roadOffset = (state.roadOffset + (state.speed * 0.011) * dt) % 1;
@@ -1196,19 +1133,6 @@ const NAV = { route: false, active: false, coords: [], cum: [], steps: [], total
       byId('rt-cancel').textContent = active ? 'Dayandır' : 'Ləğv et';
       setText('rt-name', NAV.dest ? NAV.dest.name : '—'); updateBar();
     }
-    function openExternalNav(provider) {
-      if (!NAV.dest) { showToast('Əvvəlcə ünvan seç.'); return; }
-      const lat = encodeURIComponent(NAV.dest.lat);
-      const lng = encodeURIComponent(NAV.dest.lng);
-      const url = {
-        waze: 'https://waze.com/ul?ll=' + lat + '%2C' + lng + '&navigate=yes',
-        yandex: 'https://yandex.com/maps/?rtext=~' + lat + '%2C' + lng + '&rtt=auto',
-        google: 'https://www.google.com/maps/dir/?api=1&destination=' + lat + '%2C' + lng + '&travelmode=driving'
-      }[provider];
-      // window.open keeps the Car OS page alive; Android opens the installed app.
-      if (NATIVE) { AL.openUrl({ url: url, adjacent: true }).catch(() => window.open(url, '_blank')); } else { window.open(url, '_blank'); }
-    }
-
     function startNav() {
       if (!NAV.route) return;
       NAV.active = true; NAV.simDist = 0; NAV.simIdx = 0; NAV.idx = 0; state.follow = true;
@@ -1219,7 +1143,7 @@ const NAV = { route: false, active: false, coords: [], cum: [], steps: [], total
     function stopNav() {
       NAV.route = false; NAV.active = false; NAV.coords = []; NAV.steps = []; NAV.dest = null;
       byId('route-bar').style.display = 'none'; drawRoute();
-      setText('street-name', state.useRealGps ? 'Real GPS' : 'Simulyasiya'); setText('next-turn-dist', '');
+      setText('street-name', 'GPS'); setText('next-turn-dist', '');
       byId('turn-ic').style.transform = 'rotate(0deg)'; state.follow = true;
     }
     function nearestIdx(from, to) {
@@ -1517,7 +1441,7 @@ const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && windo
       if (loadSettings()) perfChecked = true;
       resizeRoadCanvas();
       initMap();
-      if (navigator.geolocation) setGpsMode(true);
+      startGps(); setupPwaTiles();
       updNet(); updateAutoLabel(); keepAwake(); loadTemp();
       setInterval(loadTemp, 900000);
       requestAnimationFrame(animate);
