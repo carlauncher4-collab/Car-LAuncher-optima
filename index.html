@@ -1395,7 +1395,7 @@ const RB = ['https://de1.api.radio-browser.info', 'https://de2.api.radio-browser
       closeCountries(); loadStations(cc);
     }
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
-    const AL = NATIVE ? window.Capacitor.registerPlugin('AppLauncher') : null;
+    const AL = NATIVE ? window.Capacitor.Plugins.AppLauncher : null;
     let appList = null, pickKey = null, lpFired = false;
     function getMap() { try { return JSON.parse(localStorage.getItem('carOSapps')) || {}; } catch (e) { return {}; } }
     function launchPkg(pkg) { AL.launch({ package: pkg, adjacent: false }).catch(() => showToast('Tətbiq açılmadı')); }
@@ -1453,7 +1453,7 @@ const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && windo
 <script>
 // APK: telefonun Bluetooth musiqisi
 if (NATIVE) (function () {
-  const MC = window.Capacitor.registerPlugin('MediaCtl');
+  const MC = window.Capacitor.Plugins.MediaCtl;
   let last = {};
   state.isPlaying = false;
   tracks.forEach(t => { t.duration = Infinity; });
