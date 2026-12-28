@@ -1,4 +1,4 @@
-const V = 'carOS-v5';
+const V = 'carOS-v6';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 const LIVE = ['openfreemap.org', 'open-meteo.com', 'photon.komoot.io', 'project-osrm.org'];
 self.addEventListener('install', e => {

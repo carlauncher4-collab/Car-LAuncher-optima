@@ -42,6 +42,8 @@ SERVICE = '''
 '''
 if '.MediaListener' not in s:
     s = s.replace('</application>', SERVICE + '    </application>')
+if 'ACCESS_NETWORK_STATE' not in s:
+    s = s.replace('</manifest>', '    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />\n</manifest>')
 open(man, 'w', encoding='utf-8').write(s)
 
 main = glob.glob('android/app/src/main/java/**/MainActivity.java', recursive=True)[0]

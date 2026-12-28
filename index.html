@@ -531,6 +531,19 @@
           }
         }).catch(() => {});
     }
+    async function netTest() {
+      const L = ['İnternet testi (sistem: ' + (navigator.onLine ? 'online' : 'offline') + ')'];
+      const T = [['Xəritə','https://tiles.openfreemap.org/styles/liberty'],['Axtarış','https://photon.komoot.io/api/?q=baku&limit=1'],['Marşrut','https://router.project-osrm.org/route/v1/driving/49.86,40.40;49.87,40.41'],['Radio','https://de1.api.radio-browser.info/json/stats']];
+      for (const [n, u] of T) {
+        const c = new AbortController(), t = setTimeout(() => c.abort(), 8000);
+        try { const r = await fetch(u, { signal: c.signal, cache: 'no-store' }); L.push(n + ': ' + r.status); }
+        catch (e) { L.push(n + ': XƏTA ' + e.name + ' ' + e.message); }
+        clearTimeout(t);
+      }
+      L.push(navigator.userAgent);
+      alert(L.join('\n'));
+    }
+    document.addEventListener('click', e => { if (e.target.closest('#net-icon')) netTest(); });
     function updNet() {
       const sv = document.querySelector('#net-icon svg');
       if (!sv) return;
